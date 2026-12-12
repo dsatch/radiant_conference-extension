@@ -1,14 +1,47 @@
 # Conference
 
-A Radiant CMS extension that adds conference registration and management to the NZFFA member management system. Our conference extension integrates with Readers using readers groups. Registered readers can subscribe for conference themselves via PxPay or the registrar (conference secretary) can register readers who send in a registration form and pay by other means. This extension provides registration for whole of conference or day options aswell as event choices within any day.
-## License
+A Radiant CMS extension that adds conference registration to the Radiant membership manager extension. It is built on the Reader extension's readers and groups, so a conference is set up in the admin as a tree of groups, and registering puts a reader into those groups.
 
-The NZFFA radiant_nzffa_conference-extension source code is released under the MIT license and is copyright (c) 2011-2014 NZFFA.
+## How a conference is set up
 
-Created by Benny Degezelle and Dean Satchell. 
+A conference is a group tree under one top group, the conference group, chosen in the `conference.root_group_id` setting:
+
+- **The conference group** stands for the whole conference. It has the full conference price, and optionally a day registration fee charged when people book by the day instead.
+- **Its child groups are the days.** Each has its own price and, optionally, an extra levy that is added to the full conference price.
+- **Each day's child groups are that day's options,** such as field trips or dinners. Each has a price and, optionally, an extra levy.
+
+Prices are entered on each group's edit page in the admin, in the conference price fields this extension adds.
+
+## How readers register
+
+- **Online:** a signed-in reader chooses the full conference or individual days, an option for each day, and whether they are coming alone or as a couple. The partner chooses their own options. The levy is worked out from the groups' prices, and the reader pays online through the membership manager's payment gateway (PxPay).
+- **Through the registrar:** conference registrars, the readers listed in the `registrar_access_reader_ids` field on the conference group's home page, can register any reader. They can record payment by other means or mark a registration as no charge, and look readers up by membership number, name or email.
+
+Once a registration is paid, the reader is added to the groups they registered for. Their registration status shows on their membership details page.
+
+## Integration with the membership manager
+
+The conference extension depends on the membership manager. It uses:
+
+- **Readers and their membership numbers,** to identify who registered.
+- **The branch admin pages,** where registrars see the conference group's registrations, with a count that includes partners, and download them as CSV or Excel. A couple's partner has a row of their own.
+- **The online payment flow,** for paying the levy.
+
+## Pricing
+
+- **Full conference:** the full price per person, plus the extra levies of the chosen days and options. A partner's options add their own extra levies.
+- **By the day:** each chosen day's and option's price, doubled for a couple's days, plus the day registration fee per person.
+
+On the `rails8` branch, these rules live in `RadiantConference::CalculatesConferenceLevy`, with tests.
 
 ## The `rails8` branch
 
 The port to Rails 8 starts on the `rails8` branch, as a new gem, `radiant_conference` (module `RadiantConference`). So far it holds only the conference pricing rules, moved unchanged from `ConferenceSubscriptionsController` into `RadiantConference::CalculatesConferenceLevy` so they can be tested on their own. The one difference is that `Group` is passed in, so the rules run without Rails. The rest of the extension, still the Rails 2.3 code, follows once reader is ported.
 
 Run the tests with `bundle install` and `bundle exec rake`. One test checks that the rules are still identical to the controller's method.
+
+## License
+
+The source code is released under the MIT license and is copyright (c) 2011-2014 NZFFA.
+
+Created by Benny Degezelle and Dean Satchell.
