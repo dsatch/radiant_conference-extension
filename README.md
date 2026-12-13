@@ -38,7 +38,9 @@ On the `rails8` branch, these rules live in `RadiantConference::CalculatesConfer
 
 The port to Rails 8 starts on the `rails8` branch, as a new gem, `radiant_conference` (module `RadiantConference`). So far it holds only the conference pricing rules, moved unchanged from `ConferenceSubscriptionsController` into `RadiantConference::CalculatesConferenceLevy` so they can be tested on their own. The one difference is that `Group` is passed in, so the rules run without Rails. The rest of the extension, still the Rails 2.3 code, follows once reader is ported.
 
-Run the tests with `bundle install` and `bundle exec rake`. One test checks that the rules are still identical to the controller's method.
+`RadiantConference::RegistrationExports` holds the registration downloads, moved unchanged: the registrar's CSV and Excel downloads of all registrations, and of one conference group's, from the branch admin pages. A couple's partner gets a row of their own, and the counts include partners. Each gives the rows and file name for a download; writing the file is left to the port. Four quirks in the old downloads are fixed: a partner's row no longer repeats the amount paid in the CSV downloads, a partner's row in the group Excel download lists the partner's own days and options, the group CSV's file name ends in .csv, and showing the registration number for an online payment no longer changes the registration's payment method in memory. Everything else matches the old code.
+
+Run the tests with `bundle install` and `bundle exec rake`. One test checks that the pricing rules are still identical to the controller's method, and another runs the old download code side by side with the new, allowing only for the four fixes.
 
 ## License
 
