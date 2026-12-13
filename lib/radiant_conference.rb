@@ -9,3 +9,4 @@ end
 
 require "radiant_conference/calculates_conference_levy"
 require "radiant_conference/registration_exports"
+require "radiant_conference/registration_status"

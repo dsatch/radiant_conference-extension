@@ -40,7 +40,9 @@ The port to Rails 8 starts on the `rails8` branch, as a new gem, `radiant_confer
 
 `RadiantConference::RegistrationExports` holds the registration downloads, moved unchanged: the registrar's CSV and Excel downloads of all registrations, and of one conference group's, from the branch admin pages. A couple's partner gets a row of their own, and the counts include partners. Each gives the rows and file name for a download; writing the file is left to the port. Four quirks in the old downloads are fixed: a partner's row no longer repeats the amount paid in the CSV downloads, a partner's row in the group Excel download lists the partner's own days and options, the group CSV's file name ends in .csv, and showing the registration number for an online payment no longer changes the registration's payment method in memory. Everything else matches the old code.
 
-Run the tests with `bundle install` and `bundle exec rake`. One test checks that the pricing rules are still identical to the controller's method, and another runs the old download code side by side with the new, allowing only for the four fixes.
+`RadiantConference::RegistrationStatus` holds a registration's status, moved unchanged: whether it's for a couple, paid, or paid online; whether a reader counts as registered (a paid registration); which conference groups the member and partner have; and the days and options each registered for, in the groups' position order. Some of this was database queries in the old code; it's ported from their conditions. A few old behaviours are kept for now and listed in the code, such as a partner counting as having any group that isn't a day option.
+
+Run the tests with `bundle install` and `bundle exec rake`. One test checks that the pricing rules are still identical to the controller's method, another runs the old download code side by side with the new, allowing only for the four fixes, and another runs the old status code side by side.
 
 ## License
 
