@@ -64,11 +64,12 @@ module RadiantConference
     # holder: the conference group.
     #
     # The partner isn't a reader, so their options are joined by the
-    # member, as when the registrar records a payment; the registrar's
-    # lists and counts for an option start from its group's readers. As
-    # Dean decided, paying online now joins them too: payment_finished
-    # left them out, so an option only the partner chose was missing from
-    # the registrar's list and count. (It also looked for the day options
+    # member, as when the registrar records a payment. As Dean decided,
+    # paying online now joins them too: payment_finished left them out, so
+    # an option only the partner chose was missing from the registrar's
+    # list and count, which started from the group's readers. Those lists
+    # now come from the registrations (RegistrationLists), and the groups
+    # are for messages and access. (It also looked for the day options
     # in the return address's parameters, which the payment provider never
     # sends back; the member's options are among the group ids already.)
     def groups_to_join(group_ids, partner_group_ids = [], groups:, holder:)
