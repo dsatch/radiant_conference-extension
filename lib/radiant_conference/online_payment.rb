@@ -58,14 +58,22 @@ module RadiantConference
     # The payment as payment_finished recorded it.
     def paid(result, now: Time.now) = Paid.new(paid_amount: BigDecimal(result.amount.to_s), paid_at: now)
 
-    # The groups the member joins once paid, as payment_finished chose
-    # them: the registration's own group ids that are conference groups,
-    # in order. (It also looked for the day options in the return
-    # address's parameters, which the payment provider never sends back;
-    # the options are among the group ids already.) groups: id => group;
+    # The groups the member joins once paid: the registration's conference
+    # groups, its day options included, as payment_finished chose them,
+    # then the partner's day options, each once. groups: id => group;
     # holder: the conference group.
-    def groups_to_join(group_ids, groups:, holder:)
-      group_ids.map(&:to_i).select { |id| RegistrationStatus.conference_group?(groups.fetch(id), holder) }
+    #
+    # The partner isn't a reader, so their options are joined by the
+    # member, as when the registrar records a payment; the registrar's
+    # lists and counts for an option start from its group's readers. As
+    # Dean decided, paying online now joins them too: payment_finished
+    # left them out, so an option only the partner chose was missing from
+    # the registrar's list and count. (It also looked for the day options
+    # in the return address's parameters, which the payment provider never
+    # sends back; the member's options are among the group ids already.)
+    def groups_to_join(group_ids, partner_group_ids = [], groups:, holder:)
+      (group_ids.to_a + partner_group_ids.to_a).map(&:to_i).uniq
+        .select { |id| RegistrationStatus.conference_group?(groups.fetch(id), holder) }
     end
   end
 end

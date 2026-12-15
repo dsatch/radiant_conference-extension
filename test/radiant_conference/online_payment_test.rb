@@ -106,17 +106,27 @@ class OnlinePaymentTest < Minitest::Test
         assert_equal [BigDecimal(o["paid_amount"]), true, true, { "render" => "paid" }],
                      [paid.paid_amount, o["paid"], o["saved"], o["out"]], c.inspect
         assert_equal o["joined"], P.groups_to_join(c["group_ids"], groups: GROUPS, holder: GROUPS[1]), c.inspect
+        partner = c["partner_group_ids"] - o["joined"]
+        assert_equal o["joined"] + partner, P.groups_to_join(c["group_ids"], c["partner_group_ids"], groups: GROUPS, holder: GROUPS[1])
       else
         assert_equal [false, false, { "render" => "new" }], [o["paid"], o["saved"], o["out"]], c.inspect
       end
     end
   end
 
-  def test_the_partner_s_options_are_not_joined_as_before
+  # As Dean decided: the old online payment left out the partner's day
+  # options, so an option only the partner chose was missing from the
+  # registrar's list. The registrar's own payment path joined them.
+  def test_the_partner_s_options_are_joined_too
     o = old([{ "step" => "finish", "levy" => "450", "success" => "1", "amount" => "450", "group_ids" => [3, 31],
                "partner_group_ids" => [32] }]).first
-    assert_equal [3, 31], o["joined"]
-    assert_equal [3, 31], P.groups_to_join([3, 31], groups: GROUPS, holder: GROUPS[1])
+    assert_equal [3, 31], o["joined"], "the old online payment"
+    assert_equal [3, 31, 32], P.groups_to_join([3, 31], [32], groups: GROUPS, holder: GROUPS[1])
+    assert_equal [3, 31], P.groups_to_join([3, 31], [31], groups: GROUPS, holder: GROUPS[1]), "the same option once"
+    assert_equal [3, 31], P.groups_to_join([3, 31], nil, groups: GROUPS, holder: GROUPS[1]), "a single registration"
+    controller = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
+    assert_includes controller, "      @subscription.partner_group_ids.map{ |gid|
+        reader.groups << Group.find(gid)", "the registrar's path"
   end
 
   def test_a_payment_is_recorded_once
