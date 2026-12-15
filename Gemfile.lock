@@ -2,10 +2,12 @@ PATH
   remote: .
   specs:
     radiant_conference (2.0.0.alpha)
+      bigdecimal
 
 GEM
   remote: https://rubygems.org/
   specs:
+    bigdecimal (4.1.4)
     minitest (5.27.0)
     rake (13.4.2)
 
@@ -20,6 +22,7 @@ DEPENDENCIES
   rake
 
 CHECKSUMS
+  bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
   minitest (5.27.0) sha256=2d3b17f8a36fe7801c1adcffdbc38233b938eb0b4966e97a6739055a45fa77d5
   radiant_conference (2.0.0.alpha)
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701

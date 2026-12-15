@@ -18,4 +18,6 @@ Gem::Specification.new do |spec|
     Dir["lib/radiant_conference.rb", "lib/radiant_conference/**/*", "README.md"]
   end
 
+  spec.add_dependency "bigdecimal"
+
 end
