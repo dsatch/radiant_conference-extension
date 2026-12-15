@@ -101,7 +101,7 @@ class OnlinePaymentTest < Minitest::Test
       result = Result.new(reference: "ConferenceSubscription:7", paid: c["success"] == "1", amount: BigDecimal(c["amount"]),
                           message: "")
       assert_equal 7, P.subscription_id(result.reference)
-      if P.outcome(result, already_paid: false) == :pay
+      if P.outcome(result, levy: result.amount, already_paid: false) == :pay
         paid = P.paid(result, now: Time.at(0))
         assert_equal [BigDecimal(o["paid_amount"]), true, true, { "render" => "paid" }],
                      [paid.paid_amount, o["paid"], o["saved"], o["out"]], c.inspect
@@ -121,10 +121,19 @@ class OnlinePaymentTest < Minitest::Test
 
   def test_a_payment_is_recorded_once
     paid = Result.new(reference: "ConferenceSubscription:7", paid: true, amount: BigDecimal(450), message: "APPROVED")
-    assert_equal :pay, P.outcome(paid, already_paid: false)
-    assert_equal :already_paid, P.outcome(paid, already_paid: true)
-    assert_equal :not_paid, P.outcome(paid.with(paid: false), already_paid: false)
-    assert_equal :not_paid, P.outcome(paid.with(paid: false), already_paid: true)
+    assert_equal :pay, P.outcome(paid, levy: "450.00", already_paid: false)
+    assert_equal :already_paid, P.outcome(paid, levy: 450, already_paid: true)
+    assert_equal :not_paid, P.outcome(paid.with(paid: false), levy: 450, already_paid: false)
+    assert_equal :not_paid, P.outcome(paid.with(paid: false), levy: 450, already_paid: true)
+  end
+
+  def test_the_amount_paid_must_match_the_levy
+    paid = Result.new(reference: "ConferenceSubscription:7", paid: true, amount: BigDecimal("450"), message: "APPROVED")
+    assert_equal :wrong_amount, P.outcome(paid, levy: "450.01", already_paid: false)
+    assert_equal :wrong_amount, P.outcome(paid.with(amount: BigDecimal(45)), levy: 450, already_paid: false)
+    assert_equal :already_paid, P.outcome(paid, levy: 999, already_paid: true), "nothing more to do once paid"
+    old = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
+    assert_includes old, "conference_subscription.paid_amount = result['AmountSettlement']", "the old code stored whatever was paid"
   end
 
   def test_references

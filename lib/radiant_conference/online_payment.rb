@@ -43,9 +43,14 @@ module RadiantConference
     #                  the groups each time.
     #   :not_paid      the payment didn't go through; the old code showed
     #                  the registration form again with an error.
-    def outcome(result, already_paid:)
+    #   :wrong_amount  the payment went through for a different amount
+    #                  from the levy, so the registration isn't marked paid
+    #                  and the registrar should look into it (as Dean
+    #                  decided; the old code didn't compare them).
+    def outcome(result, levy:, already_paid:)
       return :not_paid unless result.paid
       return :already_paid if already_paid
+      return :wrong_amount unless BigDecimal(result.amount.to_s) == BigDecimal(levy.to_s)
 
       :pay
     end
