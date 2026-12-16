@@ -6,11 +6,12 @@ module RadiantConference
   # number written in. Here they come from the conference's receipt
   # settings, each falling back to the organisation's own (the membership
   # manager's settings, passed in as `organisation`), so a conference run
-  # under another name or tax number can say so. NZFFA's old receipt
-  # differs from its membership invoice (GST number 76-367-043, not
-  # 13-843-503, and PO Box 10349, The Terrace, Wellington 6143), so its
-  # conference settings need setting at the upgrade. The title and the
-  # total's label, which named GST, are settings too.
+  # under another name or tax number can say so. NZFFA's conferences have
+  # been run by different branches, so the GST number can vary from one
+  # conference to the next: the old receipt's (76-367-043) isn't the
+  # membership invoice's (13-843-503). NZFFA's business details are to be
+  # confirmed with them at the upgrade. The title and the total's label,
+  # which named GST, are settings too.
   #
   # The choices come from the registration (RegistrationLists), as decided
   # on 16 December 2026: under the conference and each day, the member's
@@ -40,7 +41,9 @@ module RadiantConference
       ["conference.receipt_label_flight_pickup", nil, nil]
     ].freeze
 
-    # What NZFFA's old receipt said, for its settings at the upgrade.
+    # What NZFFA's old receipt said. The address is NZFFA's current one;
+    # the GST number is the last conference's, to be confirmed for the
+    # next.
     NZFFA_SETTINGS = {
       "conference.receipt_title" => "Conference subscription acknowledgement / Tax Invoice",
       "conference.receipt_total_label" => "GST Inclusive Total:",
