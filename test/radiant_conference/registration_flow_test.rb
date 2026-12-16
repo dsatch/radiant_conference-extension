@@ -59,7 +59,7 @@ class RegistrationFlowTest < Minitest::Test
     { "action" => "update", "current" => 5, "holder_price" => 0,
       "before" => { "payment_method" => "credit-card", "paid_amount" => 0, "paid_at" => "2027-02-01", "group_ids" => [3] },
       "fields" => { "single_or_couple" => "single", "group_ids" => ["3"] }, "params" => {} }
-  ].freeze
+  ].then { |cases| JSON.parse(JSON.generate(cases), freeze: true) }
 
   # Runs the old create and update (app/controllers/conference_subscriptions_controller.rb)
   # in a separate Ruby, with the records stubbed, and prints what they did.
@@ -138,9 +138,9 @@ class RegistrationFlowTest < Minitest::Test
       groups = Groups.new(GROUP_ROWS, c["holder_price"])
       b = c["before"]
       sub = Sub.new(id: 7, reader_id: 5, single_or_couple: "single", payment_method: b["payment_method"], paid_amount: b["paid_amount"] || 0,
-                    paid_at: b["paid_at"], group_ids: b["group_ids"], partner_group_ids: [])
-      fields = F.permitted(c["fields"], current_reader_id: c["current"], registrar: c["current"] == 8)
-      fields.each { |k, v| sub[k] = (k == "paid_amount" ? Integer(v) : v) }
+                    paid_at: b["paid_at"], group_ids: b["group_ids"].dup, partner_group_ids: [])
+      fields = F.permitted(c["fields"], subscription: sub, current_reader_id: c["current"], registrar: c["current"] == 8)
+      fields.each { |k, v| sub[k] = (k == "paid_amount" ? Integer(v) : v.dup) }
       saved = F.save(sub, c["params"], groups:, creating: c["action"] == "create", current_reader_id: c["current"],
                      registrar: c["current"] == 8, now: NOW)
       left = saved.leave_conference_groups ? b["group_ids"].to_a : []
@@ -150,10 +150,15 @@ class RegistrationFlowTest < Minitest::Test
     end
   end
 
+  # Apart from joining each group once: the old code joined a group the
+  # member and the partner both chose twice.
   def test_saving_matches_the_old_controller
+    twice = 0
     old.zip(new_results, CASES).each_with_index do |(o, n, c), i|
-      assert_equal o, n, "case #{i}: #{c["action"]} by #{c["current"]}"
+      twice += 1 if o["joined"].uniq != o["joined"]
+      assert_equal o.merge("joined" => o["joined"].uniq), n, "case #{i}: #{c["action"]} by #{c["current"]}"
     end
+    assert_equal 1, twice, "one case joins a group twice in the old code"
   end
 
   # The cases cover each way out.
@@ -162,7 +167,8 @@ class RegistrationFlowTest < Minitest::Test
     assert_equal %w[edit index pay_online conference_group].sort, results.map { _1["redirect"] }.uniq.sort
     assert results.any? { _1["paid_now"] } && results.any? { !_1["paid"] }
     assert results.any? { _1["left"].any? }
-    assert results.any? { |r| r["joined"].tally.values.max == 2 }, "an option chosen by both is joined twice, as before"
+    assert results.any? { |r| r["partner_group_ids"].intersect?(r["group_ids"]) && r["joined"].any? }, "an option chosen by both"
+    assert results.all? { |r| r["joined"] == r["joined"].uniq }, "each group joined once"
   end
 
   def test_registrars
@@ -180,11 +186,24 @@ class RegistrationFlowTest < Minitest::Test
     assert F.may_open?(sub, current_reader_id: 8, registrar: true)
   end
 
-  def test_a_registration_paid_online_can_t_be_edited_unless_its_reader_is_a_registrar
-    assert F.editable?(Sub.new(paid_at: nil, payment_method: "online"), reader_is_registrar: false)
-    assert F.editable?(Sub.new(paid_at: NOW, payment_method: "cheque"), reader_is_registrar: false)
-    refute F.editable?(Sub.new(paid_at: NOW, payment_method: "online"), reader_is_registrar: false)
-    assert F.editable?(Sub.new(paid_at: NOW, payment_method: "online"), reader_is_registrar: true)
+  # The person editing must be a registrar to change a registration paid
+  # online.
+  def test_a_registration_paid_online_can_be_changed_only_by_a_registrar
+    assert F.editable?(Sub.new(paid_at: nil, payment_method: "online"), registrar: false)
+    assert F.editable?(Sub.new(paid_at: NOW, payment_method: "cheque"), registrar: false)
+    refute F.editable?(Sub.new(paid_at: NOW, payment_method: "online"), registrar: false)
+    assert F.editable?(Sub.new(paid_at: NOW, payment_method: "online"), registrar: true)
+  end
+
+  # Saving is checked too, against the registration as it was, so a
+  # member can't post a change, even one naming another payment method.
+  def test_a_member_can_t_save_a_registration_paid_online
+    paid = Sub.new(reader_id: 5, paid_at: NOW, payment_method: "online")
+    posted = { "group_ids" => ["2", "3"], "payment_method" => "cheque" }
+    assert_nil F.permitted(posted, subscription: paid, current_reader_id: 5, registrar: false)
+    assert_equal posted, F.permitted(posted, subscription: paid, current_reader_id: 8, registrar: true)
+    unpaid = Sub.new(reader_id: 5, paid_at: nil, payment_method: "online")
+    assert_equal posted, F.permitted(posted, subscription: unpaid, current_reader_id: 5, registrar: false)
   end
 
   # A member sets only the member form's fields, and only on their own
@@ -192,11 +211,12 @@ class RegistrationFlowTest < Minitest::Test
   def test_who_may_set_what
     posted = { "reader_id" => "5", "single_or_couple" => "couple", "paid_amount" => "500", "paid_at" => "2027-01-01",
                "reader_attributes" => { "email" => "x" }, "levy" => "0", "notes" => "n" }
+    own = Sub.new(reader_id: 5)
     assert_equal({ "reader_id" => "5", "single_or_couple" => "couple", "notes" => "n" },
-                 F.permitted(posted, current_reader_id: 5, registrar: false))
-    assert_nil F.permitted(posted, current_reader_id: 6, registrar: false), "another reader's registration"
-    assert_equal posted.except("levy"), F.permitted(posted, current_reader_id: 8, registrar: true)
-    assert_equal({ "notes" => "n" }, F.permitted({ notes: "n" }, current_reader_id: 5, registrar: false))
+                 F.permitted(posted, subscription: own, current_reader_id: 5, registrar: false))
+    assert_nil F.permitted(posted, subscription: own, current_reader_id: 6, registrar: false), "another reader's registration"
+    assert_equal posted.except("levy"), F.permitted(posted, subscription: own, current_reader_id: 8, registrar: true)
+    assert_equal({ "notes" => "n" }, F.permitted({ notes: "n" }, subscription: own, current_reader_id: 5, registrar: false))
   end
 
   def test_a_blank_paid_amount_is_none

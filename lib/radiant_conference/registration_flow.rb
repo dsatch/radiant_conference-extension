@@ -8,8 +8,11 @@ module RadiantConference
   # with the reader's groups and where to go next come back as data, for
   # the Rails 8 controller to carry out.
   #
-  # Everything is unchanged except who may set what, which Rails 8's strong
-  # parameters make the port spell out, limited as decided: see `permitted`.
+  # Everything is unchanged except three things, as decided on 16 December
+  # 2026: who may set what, which Rails 8's strong parameters make the port
+  # spell out (see `permitted`); a registration paid online is protected
+  # from its member on save as well as on the edit page (see `editable?`);
+  # and each group is joined once (see `save`).
   module RegistrationFlow
     # The registrars: reader ids listed, comma-separated, in the
     # conference group homepage's registrar_access_reader_ids field
@@ -24,13 +27,13 @@ module RadiantConference
       subscription.reader_id == current_reader_id || registrar
     end
 
-    # edit: a registration paid online can't be changed, unless the
-    # registration's reader is a registrar. The old code asks whether the
-    # registration's reader is a registrar, not whether the person editing
-    # is, so a registrar is sent back from a member's paid online
-    # registration too. Kept as it was.
-    def self.editable?(subscription, reader_is_registrar:)
-      !(RegistrationStatus.paid_online?(subscription) && !reader_is_registrar)
+    # A registration paid online can't be changed by its member; a
+    # registrar can change it. As decided, `registrar` is the person
+    # editing: the old edit page asked whether the registration's own
+    # member was a registrar, so a registrar opening a member's edit link
+    # was sent back, and a member who was a registrar could change theirs.
+    def self.editable?(subscription, registrar:)
+      !(RegistrationStatus.paid_online?(subscription) && !registrar)
     end
 
     # The registration fields each form sets. The old controllers took any
@@ -47,11 +50,17 @@ module RadiantConference
                        pickups_from_to_conference payment_method].freeze
     REGISTRAR_FIELDS = (MEMBER_FIELDS + %w[paid_amount paid_at reader_attributes]).freeze
 
-    # The posted fields the person may set, or nil if a member names
-    # another reader's registration.
-    def self.permitted(fields, current_reader_id:, registrar:)
+    # The posted fields the person may set on `subscription`, the
+    # registration as it was before the post, or nil if they may set none:
+    # a member naming another reader's registration, or saving their own
+    # once it's paid online. The old pages checked that only on the edit
+    # page, so a member could still post a change to their day options,
+    # and the groups they're in, after paying, without paying any
+    # difference; as decided, saving is checked too.
+    def self.permitted(fields, subscription:, current_reader_id:, registrar:)
       fields = fields.to_h.transform_keys(&:to_s)
       return nil if !registrar && fields.key?("reader_id") && fields["reader_id"].to_i != current_reader_id
+      return nil unless editable?(subscription, registrar:)
 
       fields.slice(*(registrar ? REGISTRAR_FIELDS : MEMBER_FIELDS))
     end
@@ -59,8 +68,9 @@ module RadiantConference
     # What saving a registration does to the reader's groups, and where to
     # go next. leave_conference_groups: first leave every conference group
     # (update and destroy did; create didn't). join: the groups to join,
-    # in the old order, a group chosen by both the member and the partner
-    # appearing twice as before.
+    # in the old order, each once. As decided, a group the member and the
+    # partner both chose is joined once: the old code joined it twice,
+    # storing two memberships.
     Saved = Data.define(:leave_conference_groups, :join, :redirect, :notice)
 
     # create and update, after the posted fields are set on `subscription`
@@ -76,7 +86,7 @@ module RadiantConference
         subscription.paid_at = now
       end
       paid = RegistrationStatus.paid?(subscription)
-      join = paid ? (subscription.group_ids.to_a + subscription.partner_group_ids.to_a).map(&:to_i) : []
+      join = paid ? (subscription.group_ids.to_a + subscription.partner_group_ids.to_a).map(&:to_i).uniq : []
       Saved.new(leave_conference_groups: paid && !creating, join:, notice: creating ? nil : :updated,
                 redirect: creating ? created_redirect(subscription, paid, current_reader_id) : updated_redirect(subscription, paid, registrar))
     end
