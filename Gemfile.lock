@@ -8,8 +8,15 @@ GEM
   remote: https://rubygems.org/
   specs:
     bigdecimal (4.1.4)
+    haml (6.4.0)
+      temple (>= 0.8.2)
+      thor
+      tilt
     minitest (5.27.0)
     rake (13.4.2)
+    temple (0.10.7)
+    thor (1.5.0)
+    tilt (2.10.0)
 
 PLATFORMS
   arm64-darwin-27
@@ -17,15 +24,20 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
+  haml (~> 6.3)
   minitest (~> 5.25)
   radiant_conference!
   rake
 
 CHECKSUMS
   bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
+  haml (6.4.0)
   minitest (5.27.0) sha256=2d3b17f8a36fe7801c1adcffdbc38233b938eb0b4966e97a6739055a45fa77d5
   radiant_conference (2.0.0.alpha)
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
+  temple (0.10.7)
+  thor (1.5.0)
+  tilt (2.10.0)
 
 BUNDLED WITH
   4.1.0
