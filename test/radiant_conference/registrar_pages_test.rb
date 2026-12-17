@@ -226,6 +226,15 @@ class RegistrarPagesTest < Minitest::Test
     assert_equal [], P.found(nil, groups:, holder:), "nothing searched for"
   end
 
+  def test_secretaries_go_to_the_member_search_only_with_a_current_conference
+    holder = Struct.new(:homepage)
+    page = Struct.new(:published?)
+    assert_equal "/conference_subscriptions/invite/", P.invite_path(holder.new(page.new(true)))
+    assert_nil P.invite_path(holder.new(page.new(false))), "the conference page isn't published"
+    assert_nil P.invite_path(holder.new(nil)), "the conference group has no page"
+    assert_nil P.invite_path(nil), "no conference group"
+  end
+
   def test_what_to_search_by
     s = P.search({ "nzffa_id" => " ", "name" => "Pat", "email" => "" })
     assert_equal [nil, :name, "Pat"], [s.member_id, s.field, s.term]

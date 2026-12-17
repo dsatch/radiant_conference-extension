@@ -71,6 +71,17 @@ module RadiantConference
       registered(readers, groups:, holder:).map { %("#{_1.name}" <#{_1.email}>) }.join(", ")
     end
 
+    # Where a secretary goes after registering someone on the membership
+    # manager's registration page (its next_for_secretary): the member
+    # search, to register them for the conference, while there's a
+    # current conference: its group (`holder`, from the
+    # conference.root_group_id setting) has a published homepage. Nil
+    # otherwise: the old registration page always went to the search, as
+    # decided on 17 December 2026, and the search needs the conference.
+    INVITE_PATH = "/conference_subscriptions/invite/"
+
+    def self.invite_path(holder) = (INVITE_PATH if holder&.homepage&.published?)
+
     # The member search: a member ID to go straight to, and a field to
     # search by, the email if given, otherwise the name, as before; nil
     # where nothing was given. The controller looks the member up, and
