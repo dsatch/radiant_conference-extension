@@ -71,6 +71,17 @@ module RadiantConference
       registered(readers, groups:, holder:).map { %("#{_1.name}" <#{_1.email}>) }.join(", ")
     end
 
+    # The registration controller's pages that only registrars may open,
+    # by action. The old controller checked only index (all registrations)
+    # and destroy; as decided on 17 December 2026, invite (the member
+    # search) is added, as anyone signed in could search every reader by
+    # name or email and see their member number and address. Anyone else
+    # is sent to their dashboard with DENIED, as before.
+    REGISTRARS_ONLY = %i[index destroy invite].freeze
+    DENIED = "You do not have registrar access"
+
+    def self.allowed?(action, registrar:) = registrar || !REGISTRARS_ONLY.include?(action.to_sym)
+
     # Where a secretary goes after registering someone on the membership
     # manager's registration page (its next_for_secretary): the member
     # search, to register them for the conference, but only while there's
