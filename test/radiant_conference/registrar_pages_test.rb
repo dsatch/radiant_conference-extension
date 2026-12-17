@@ -243,15 +243,15 @@ class RegistrarPagesTest < Minitest::Test
     assert_nil P.invite_path(nil, reader_id: 7), "no conference group"
   end
 
-  def test_only_registrars_open_the_member_search
+  def test_only_registrars_open_the_member_search_and_email_list
     old = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
     old_only = old[/before_filter :require_registrar_access, :only => \[([^\]]*)\]/, 1].scan(/:(\w+)/).flatten.map(&:to_sym)
     assert_equal %i[index destroy], old_only
     assert_includes old, %(flash[:error] = "#{P::DENIED}")
-    # The old pages, apart from the member search, as before.
+    # The old pages, apart from the member search and email list, as before.
     %i[index destroy invite new create edit update receipt email pay_online payment_finished].each do |action|
       assert P.allowed?(action, registrar: true), action
-      assert_equal action != :invite && !old_only.include?(action), P.allowed?(action.to_s, registrar: false), action
+      assert_equal !%i[invite email].include?(action) && !old_only.include?(action), P.allowed?(action.to_s, registrar: false), action
     end
   end
 

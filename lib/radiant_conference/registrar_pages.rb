@@ -74,10 +74,11 @@ module RadiantConference
     # The registration controller's pages that only registrars may open,
     # by action. The old controller checked only index (all registrations)
     # and destroy; as decided on 17 December 2026, invite (the member
-    # search) is added, as anyone signed in could search every reader by
-    # name or email and see their member number and address. Anyone else
-    # is sent to their dashboard with DENIED, as before.
-    REGISTRARS_ONLY = %i[index destroy invite].freeze
+    # search) and email (the BCC list) are added, as anyone signed in
+    # could search every reader by name or email and see their member
+    # number and address, or see every registrant's name and address.
+    # Anyone else is sent to their dashboard with DENIED, as before.
+    REGISTRARS_ONLY = %i[index destroy invite email].freeze
     DENIED = "You do not have registrar access"
 
     def self.allowed?(action, registrar:) = registrar || !REGISTRARS_ONLY.include?(action.to_sym)
