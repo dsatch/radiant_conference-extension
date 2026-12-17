@@ -19,6 +19,20 @@ Prices are entered on each group's edit page in the admin, in the conference pri
 
 Once a registration is paid, the reader is added to the groups they registered for. Their registration status shows on their membership details page.
 
+## Sending secretaries on to register a reader for the conference
+
+A group secretary can register a new reader on the membership manager's registration page. While a conference is current, the secretary then goes straight on to the conference's "find a member to register" page, to register that reader for it. Otherwise the secretary comes back to the registration form, to register someone else.
+
+A conference counts as current only when all three of these are true. Secretaries can't change settings or groups, so an admin sets them up:
+
+1. **The conference group is set.** In the admin's Settings, `conference.root_group_id` holds the id of the conference group, the top group of the conference's group tree.
+2. **The conference group has a home page.** On the conference group's edit page in the admin's reader groups, choose the conference's page as its "Group home page". This is the same page whose `registrar_access_reader_ids` field lists the registrars.
+3. **That home page is published.** Its status must be Published: a Draft, Reviewed, Scheduled or Hidden page doesn't count.
+
+When the conference is over, unpublish its page, or clear its home page or the setting, and secretaries go back to the registration form instead. If the setting names a group that no longer exists, there's no current conference.
+
+Secretaries are the readers in the membership manager's secretaries group, the `membership.secretary_group_id` setting.
+
 ## Integration with the membership manager
 
 The conference extension depends on the membership manager. It uses:
