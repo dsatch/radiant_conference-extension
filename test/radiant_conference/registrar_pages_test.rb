@@ -226,13 +226,21 @@ class RegistrarPagesTest < Minitest::Test
     assert_equal [], P.found(nil, groups:, holder:), "nothing searched for"
   end
 
-  def test_secretaries_go_to_the_member_search_only_with_a_current_conference
+  def test_secretaries_go_to_the_member_search_only_with_a_current_conference_and_as_registrars
     holder = Struct.new(:homepage)
-    page = Struct.new(:published?)
-    assert_equal "/conference_subscriptions/invite/", P.invite_path(holder.new(page.new(true)))
-    assert_nil P.invite_path(holder.new(page.new(false))), "the conference page isn't published"
-    assert_nil P.invite_path(holder.new(nil)), "the conference group has no page"
-    assert_nil P.invite_path(nil), "no conference group"
+    # A home page: published or not, and its registrar_access_reader_ids
+    # field's content, if it has the field.
+    page = Struct.new(:published?, :registrars) do
+      def field(name) = (Struct.new(:content).new(registrars) if name == "registrar_access_reader_ids" && registrars)
+    end
+    listed = page.new(true, "12, 7,30")
+    assert_equal "/conference_subscriptions/invite/", P.invite_path(holder.new(listed), reader_id: 7)
+    assert_equal "/conference_subscriptions/invite/", P.invite_path(holder.new(listed), reader_id: 30)
+    assert_nil P.invite_path(holder.new(listed), reader_id: 8), "not a registrar"
+    assert_nil P.invite_path(holder.new(page.new(true, nil)), reader_id: 7), "no registrars listed"
+    assert_nil P.invite_path(holder.new(page.new(false, "7")), reader_id: 7), "the conference page isn't published"
+    assert_nil P.invite_path(holder.new(nil), reader_id: 7), "the conference group has no page"
+    assert_nil P.invite_path(nil, reader_id: 7), "no conference group"
   end
 
   def test_what_to_search_by

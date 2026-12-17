@@ -73,14 +73,21 @@ module RadiantConference
 
     # Where a secretary goes after registering someone on the membership
     # manager's registration page (its next_for_secretary): the member
-    # search, to register them for the conference, while there's a
-    # current conference: its group (`holder`, from the
-    # conference.root_group_id setting) has a published homepage. Nil
-    # otherwise: the old registration page always went to the search, as
-    # decided on 17 December 2026, and the search needs the conference.
+    # search, to register them for the conference, but only while there's
+    # a current conference, its group (`holder`, from the
+    # conference.root_group_id setting) having a published homepage, and
+    # only if the secretary is one of its registrars, listed in that
+    # homepage's registrar_access_reader_ids field. Nil otherwise. As
+    # decided on 17 December 2026: the old registration page always went
+    # to the search, which failed without a conference, and whose Edit
+    # links refuse anyone who isn't a registrar.
     INVITE_PATH = "/conference_subscriptions/invite/"
 
-    def self.invite_path(holder) = (INVITE_PATH if holder&.homepage&.published?)
+    def self.invite_path(holder, reader_id:)
+      page = holder&.homepage
+      return unless page&.published?
+      INVITE_PATH if RegistrationFlow.registrar?(reader_id, page.field("registrar_access_reader_ids")&.content)
+    end
 
     # The member search: a member ID to go straight to, and a field to
     # search by, the email if given, otherwise the name, as before; nil
