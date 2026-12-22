@@ -68,7 +68,7 @@ All on the reader extension's settings page, under "Conference":
 | `conference.root_group_id` | The conference group. Blank when there's no conference. |
 | `conference.ask_flight_info_for_pickup` | Whether the form asks for an arrival time and flight. |
 | `conference.receipt_title`, `conference.receipt_total_label` | The receipt's title and its total's label. |
-| `conference.receipt_name`, `_postal_address`, `_phone`, `_fax`, `_email`, `_website`, `_tax_label`, `_tax_number`, `_logo_url` | Who the receipt is from. Each left blank uses the organisation's own, from the membership settings, so a conference run under another name or tax number (such as a GST number) can say so. With no tax number in either place, the receipt shows none. |
+| `conference.receipt_name`, `_postal_address`, `_phone`, `_fax`, `_email`, `_website`, `_tax_label`, `_tax_number`, `_logo_url` | Who the receipt is from. Each left blank uses the organisation's own, from the membership settings, so a conference run under another name or tax number (such as a GST number) can say so. With no tax number in either place, the receipt shows none, and says "Invoice" rather than "Tax invoice". |
 | `conference.receipt_label_hotel`, `conference.receipt_label_flight_pickup` | The receipt's labels for where they're staying and their flight. |
 
 The wording is in `config/locales/en.yml`; a site can change any of it in its own locale file.

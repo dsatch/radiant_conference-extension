@@ -19,7 +19,8 @@ module RadiantConference
   # choice:". The old receipt listed every option in the reader's groups
   # as "Your choice:", the partner's included.
   #
-  # The rest is unchanged. A receipt is for a paid registration: the old
+  # With no tax number, it's an "Invoice", not a "Tax invoice" (Dean, 23
+  # December 2026). The rest is unchanged. A receipt is for a paid registration: the old
   # one stopped with an error for an unpaid one, so `available?` says
   # whether to show it.
   module Receipt
@@ -94,7 +95,7 @@ module RadiantConference
         member_name: "#{reader.forename} #{reader.surname}", address_lines: reader.postal_address_array.to_a,
         heads: heads(subscription, groups:, holder:, name:),
         total_label: setting.("conference.receipt_total_label"), total: money(subscription.paid_amount),
-        invoice_number: "Tax invoice C#{subscription.created_at.strftime("%Y")}-#{member_id}",
+        invoice_number: "#{issuer.tax_number ? "Tax invoice" : "Invoice"} C#{subscription.created_at.strftime("%Y")}-#{member_id}",
         tax_line: issuer.tax_number && [issuer.tax_label, issuer.tax_number].compact.join(" "),
         paid_on: "Paid at #{subscription.paid_at.strftime("%d %b %Y")}",
         extras: extras(subscription, settings), notes_heading: "Dietary requirements and next of kin:", notes: subscription.notes

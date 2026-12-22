@@ -144,9 +144,11 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     registration = registered(@ann)
     sign_in @ann
     receipt = -> { get at(registration, "receipt"); css_select("body").text }
-    assert_no_match(/GST/, receipt.())
+    assert_no_match(/GST|tax/i, receipt.())
+    assert_match(/Invoice C\d{4}-#{@ann.reload.membership_id}/, receipt.())
     settings("membership.tax_label" => "GST#", "membership.tax_number" => "11-111-111")
     assert_equal 2, receipt.().scan("GST# 11-111-111").size, "at the top and under the total"
+    assert_match(/Tax invoice C\d{4}-/, receipt.())
     settings("conference.receipt_tax_number" => "22-222-222")
     assert_equal 2, receipt.().scan("GST# 22-222-222").size
     assert_no_match(/11-111-111/, receipt.())
