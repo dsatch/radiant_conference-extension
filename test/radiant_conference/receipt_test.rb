@@ -60,7 +60,7 @@ class ReceiptTest < Minitest::Test
         u, c = format("%.2f", n.to_f).split(".")
         "$#{u.reverse.scan(/\d{1,3}/).join(",").reverse}.#{c}"
       end
-      template = ERB.new(File.read(File.join(ARGV[0], "app/views/conference_subscriptions/receipt.html.erb")))
+      template = ERB.new(File.read(File.join(ARGV[0], "legacy/app/views/conference_subscriptions/receipt.html.erb")))
       out = data["subs"].map do |s|
         rd = Struct.new(:forename, :surname, :postal_address_array, :nzffa_membership_id, :groups)
                    .new("Jo", "Bloggs", ["12 Pine Road", "RD 2", "Taupo 3378"], 4321,

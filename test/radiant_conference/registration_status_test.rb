@@ -59,11 +59,11 @@ class RegistrationStatusTest < Minitest::Test
         end
       end
       module Radiant; module Config; def self.[](*) = "1"; end; end
-      load File.join(root, "lib/conference/group_extension.rb")
+      load File.join(root, "legacy/lib/conference/group_extension.rb")
       Group.send(:include, Conference::GroupExtension)
-      load File.join(root, "app/models/conference_subscription.rb")
+      load File.join(root, "legacy/app/models/conference_subscription.rb")
       class Reader; def self.has_many(*) = nil; attr_accessor :sub; def conference_subscription = sub; end
-      load File.join(root, "lib/conference/reader_extension.rb")
+      load File.join(root, "legacy/lib/conference/reader_extension.rb")
       Reader.send(:include, Conference::ReaderExtension)
 
       ids = StatusFixtures::IDS
@@ -112,7 +112,7 @@ class RegistrationStatusTest < Minitest::Test
   end
 
   def test_the_old_queries_are_still_the_ones_ported
-    model = File.read(File.join(ROOT, "app/models/conference_subscription.rb"))
+    model = File.read(File.join(ROOT, "legacy/app/models/conference_subscription.rb"))
     assert_includes model, %(["ancestry = ?", Group.conference_groups_holder.id.to_s])
     assert_includes model, %(["ancestry like ?", "\#{Group.conference_groups_holder.id}/%"])
   end

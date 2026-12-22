@@ -39,7 +39,7 @@ class OnlinePaymentTest < Minitest::Test
         def self.payment_url_for(args) = ($started = args; "https://pxpay/1")
         def self.payment_response(_) = $answer
       end
-      load File.join(ARGV[0], "app/controllers/conference_subscriptions_controller.rb")
+      load File.join(ARGV[0], "legacy/app/controllers/conference_subscriptions_controller.rb")
       class ConferenceSubscriptionsController
         attr_accessor :params, :out
         def redirect_to(url) = @out = { "redirect" => url }
@@ -124,7 +124,7 @@ class OnlinePaymentTest < Minitest::Test
     assert_equal [3, 31, 32], P.groups_to_join([3, 31], [32], groups: GROUPS, holder: GROUPS[1])
     assert_equal [3, 31], P.groups_to_join([3, 31], [31], groups: GROUPS, holder: GROUPS[1]), "the same option once"
     assert_equal [3, 31], P.groups_to_join([3, 31], nil, groups: GROUPS, holder: GROUPS[1]), "a single registration"
-    controller = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
+    controller = File.read(File.join(ROOT, "legacy/app/controllers/conference_subscriptions_controller.rb"))
     assert_includes controller, "      @subscription.partner_group_ids.map{ |gid|
         reader.groups << Group.find(gid)", "the registrar's path"
   end
@@ -142,7 +142,7 @@ class OnlinePaymentTest < Minitest::Test
     assert_equal :wrong_amount, P.outcome(paid, levy: "450.01", already_paid: false)
     assert_equal :wrong_amount, P.outcome(paid.with(amount: BigDecimal(45)), levy: 450, already_paid: false)
     assert_equal :already_paid, P.outcome(paid, levy: 999, already_paid: true), "nothing more to do once paid"
-    old = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
+    old = File.read(File.join(ROOT, "legacy/app/controllers/conference_subscriptions_controller.rb"))
     assert_includes old, "conference_subscription.paid_amount = result['AmountSettlement']", "the old code stored whatever was paid"
   end
 
@@ -150,7 +150,7 @@ class OnlinePaymentTest < Minitest::Test
     assert_equal "ConferenceSubscription:7", P.reference(7)
     assert_equal 7, P.subscription_id("ConferenceSubscription:7")
     [nil, "Order:7", "ConferenceSubscription:", "ConferenceSubscription:7x"].each { assert_nil P.subscription_id(_1) }
-    old = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
+    old = File.read(File.join(ROOT, "legacy/app/controllers/conference_subscriptions_controller.rb"))
     assert_includes old, "id = result['MerchantReference'].split(':')[1]\n    conference_subscription = ConferenceSubscription.find(params[:id])"
   end
 end

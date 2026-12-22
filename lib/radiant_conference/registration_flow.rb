@@ -9,9 +9,9 @@ module RadiantConference
   # the Rails 8 controller to carry out.
   #
   # Everything is unchanged except three things, as decided on 16 December
-  # 2026: who may set what, which Rails 8's strong parameters make the port
-  # spell out (see `permitted`); a registration paid online is protected
-  # from its member on save as well as on the edit page (see `editable?`);
+  # 2026: who may set what is spelt out for Rails 8's strong parameters
+  # (see `permitted`); a registration paid online can only be changed by a
+  # registrar (see `editable?`);
   # and each group is joined once (see `save`).
   module RegistrationFlow
     # The registrars: reader ids listed, comma-separated, in the
@@ -36,12 +36,8 @@ module RadiantConference
       !(RegistrationStatus.paid_online?(subscription) && !registrar)
     end
 
-    # The registration fields each form sets. The old controllers took any
-    # field posted (update_attributes(params[:conference_subscription])),
-    # so a member could post a paid amount and be marked paid, or another
-    # reader's id and change their registration. Rails 8 needs the fields
-    # listed, so, as decided on 16 December 2026, these are the ones on each
-    # form: the member's
+    # The registration fields each form sets, which Rails 8 needs listed
+    # (decided on 16 December 2026): the member's
     # (conference_subscriptions/new) and the registrar's
     # (branch_admin/edit_for_conference, which also sets the payment and
     # the member's details).
@@ -53,10 +49,7 @@ module RadiantConference
     # The posted fields the person may set on `subscription`, the
     # registration as it was before the post, or nil if they may set none:
     # a member naming another reader's registration, or saving their own
-    # once it's paid online. The old pages checked that only on the edit
-    # page, so a member could still post a change to their day options,
-    # and the groups they're in, after paying, without paying any
-    # difference; as decided, saving is checked too.
+    # once it's paid online.
     def self.permitted(fields, subscription:, current_reader_id:, registrar:)
       fields = fields.to_h.transform_keys(&:to_s)
       return nil if !registrar && fields.key?("reader_id") && fields["reader_id"].to_i != current_reader_id

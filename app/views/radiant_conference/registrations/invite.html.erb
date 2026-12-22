@@ -1,0 +1,39 @@
+<%= render "radiant_conference/registrations/parts", title: ct("invite.heading") %>
+<h3><%= ct "invite.heading" %></h3>
+<p><%= ct "invite.instructions" %></p>
+<%= form_tag invite_conference_subscriptions_path do %>
+  <% { nzffa_id: ct("invite.by_member_id", label: organisation.member_id_label), name: ct("invite.by_name"), email: ct("invite.by_email") }.each do |field, label| %>
+    <p>
+      <%= label_tag field, label %>
+      <%= text_field_tag field, params[field].is_a?(String) ? params[field] : nil %>
+    </p>
+  <% end %>
+  <p><%= submit_tag ct("invite.search"), name: nil %></p>
+<% end %>
+<% if @search.member_id || @search.field %>
+  <h4><%= ct "invite.results" %></h4>
+  <% if @found.empty? %>
+    <p><%= ct "invite.none_found" %></p>
+  <% else %>
+    <table class="px1">
+      <thead>
+        <tr>
+          <th><%= organisation.member_id_label %></th>
+          <% %w[name email registered_for edit].each do |column| %><th><%= ct "columns.#{column}" %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @found.each do |found| %>
+          <tr>
+            <td><%= found.member_id %></td>
+            <td><%= found.name %></td>
+            <td><%= found.email %></td>
+            <td><%= plain_name(found.registered_for) %></td>
+            <td><%= link_to ct("columns.edit"), edit_conference_member_path(@conference.id, found.member_id) if found.member_id %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>
+<p><%= ct "invite.or" %> <%= link_to ct("invite.new_member"), membership_manager.register_membership_path %></p>

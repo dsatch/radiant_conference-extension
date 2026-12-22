@@ -1,0 +1,18 @@
+<%# On the member's details page, while there's a conference. %>
+<% if (conference = RadiantConference::Conference.current) %>
+  <% registration = conference.registration_for(current_reader) %>
+  <h2><%= ct "conference" %></h2>
+  <% if registration&.paid? %>
+    <p><%= ct "status.registered" %></p>
+    <p><%= link_to ct("status.receipt"), radiant_conference.receipt_conference_subscription_path(registration) %></p>
+  <% else %>
+    <p>
+      <%= ct "status.not_registered" %>
+      <%= link_to ct("status.register"), radiant_conference.new_conference_subscription_path %>
+      <% if (pdf = conference_form_pdf(conference)) %>
+        <%= ct "status.or_download" %>
+        <%= link_to ct("status.form"), pdf.url, target: "_blank", rel: "noopener" %>
+      <% end %>
+    </p>
+  <% end %>
+<% end %>

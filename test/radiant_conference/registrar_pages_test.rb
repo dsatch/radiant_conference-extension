@@ -86,7 +86,7 @@ class RegistrarPagesTest < Minitest::Test
         def self.conference_groups_holder = $groups[1]
         def self.conference_groups = all.select { _1.parent_id == 1 }
       end
-      load File.join(root, "app/models/conference_subscription.rb")
+      load File.join(root, "legacy/app/models/conference_subscription.rb")
       class ConferenceSubscription
         attr_accessor :id, :single_or_couple, :paid_at, :payment_method, :group_ids, :partner_group_ids, :member_name,
                       :partner_name, :paid_amount, :notes
@@ -126,7 +126,7 @@ class RegistrarPagesTest < Minitest::Test
           tr.scan(%r{<td[^>]*>(.*?)</td>}m).map { |(td)| td.gsub(%r{<br\s*/?>}, " ").gsub(/<[^>]+>/, " ").gsub("&lt;", "<").gsub("&gt;", ">").gsub("&quot;", '"').split.join(" ") }
         end
       end
-      render = ->(view, scope) { Haml::Template.new(escape_html: false) { File.read(File.join(root, "app/views", view)) }.render(scope) }
+      render = ->(view, scope) { Haml::Template.new(escape_html: false) { File.read(File.join(root, "legacy/app/views", view)) }.render(scope) }
       out = input["pages"].map do |page|
         scope = Scope.new
         scope.params = { group_id: page["group"] }
@@ -244,7 +244,7 @@ class RegistrarPagesTest < Minitest::Test
   end
 
   def test_only_registrars_open_the_member_search_and_email_list
-    old = File.read(File.join(ROOT, "app/controllers/conference_subscriptions_controller.rb"))
+    old = File.read(File.join(ROOT, "legacy/app/controllers/conference_subscriptions_controller.rb"))
     old_only = old[/before_filter :require_registrar_access, :only => \[([^\]]*)\]/, 1].scan(/:(\w+)/).flatten.map(&:to_sym)
     assert_equal %i[index destroy], old_only
     assert_includes old, %(flash[:error] = "#{P::DENIED}")

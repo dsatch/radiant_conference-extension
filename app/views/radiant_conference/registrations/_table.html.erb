@@ -1,0 +1,36 @@
+<%# Registrations, a row for the member and one for a couple's partner
+    (RegistrarPages::Page). %>
+<table class="px1" style="margin-top: 1em">
+  <thead>
+    <tr>
+      <th><%= organisation.member_id_label %></th>
+      <% %w[name email phone address registered_for paid_by date_paid levy notes edit].each do |column| %>
+        <th<% if column == "phone" %> style="width: 100px"<% end %>><%= ct "columns.#{column}" %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% page.rows.each do |row| %>
+      <tr>
+        <td><%= row.member_id %></td>
+        <td><%= row.name %></td>
+        <td><%= row.email %></td>
+        <td><%= safe_join(row.phone_lines, tag.br) %></td>
+        <td><%= safe_join(row.address_lines, tag.br) %></td>
+        <td><%= safe_join(row.registered_for.map { link_to(group_name(_1), conference_group_path(_1.id)) }, safe_join([",", tag.br])) %></td>
+        <td><%= row.paid_by %></td>
+        <td><%= row.paid_on %></td>
+        <td><%= row.levy %></td>
+        <td><%= row.notes %></td>
+        <td>
+          <%= link_to ct("columns.edit"), edit_conference_member_path(group_id, row.member_id) if row.member_id %>
+          <%= link_to ct("receipt"), receipt_conference_subscription_path(row.subscription) %>
+          <% if row.delete %>
+            <%= button_to ct("delete"), conference_subscription_path(row.subscription), method: :delete, form: { data: { conference_confirm: ct("confirm_delete") } } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= conference_script %>

@@ -1,5 +1,5 @@
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
-require "radiant_conference"
+require "radiant_conference/rules"
 require "minitest/autorun"
 
 # Stand-ins for the reader extension's Group and the conference's

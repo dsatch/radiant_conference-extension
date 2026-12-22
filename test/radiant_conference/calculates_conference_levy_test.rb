@@ -61,7 +61,7 @@ class CalculatesConferenceLevyTest < Minitest::Test
   end
 
   def test_the_rules_are_unchanged_from_the_controller
-    controller = File.read(File.expand_path("../../app/controllers/conference_subscriptions_controller.rb", __dir__))
+    controller = File.read(File.expand_path("../../legacy/app/controllers/conference_subscriptions_controller.rb", __dir__))
     ported = File.read(File.expand_path("../../lib/radiant_conference/calculates_conference_levy.rb", __dir__))
     body = ->(source, signature) do
       lines = source.lines.map(&:strip)

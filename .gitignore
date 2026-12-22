@@ -1,3 +1,4 @@
 /.bundle/
 /vendor/bundle/
 /pkg/
+.DS_Store

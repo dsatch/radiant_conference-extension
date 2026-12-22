@@ -1,0 +1,15 @@
+<%= render "radiant_conference/registrations/parts", title: ct("payment.title") %>
+<% case @outcome %>
+<% when :pay, :already_paid %>
+  <h2><%= ct "payment.paid_heading" %></h2>
+  <p><%= ct "payment.paid" %></p>
+  <p><%= link_to ct("receipt"), receipt_conference_subscription_path(@registration) %></p>
+<% when :wrong_amount %>
+  <h2><%= ct "payment.wrong_amount_heading" %></h2>
+  <p><%= ct "payment.wrong_amount" %></p>
+  <% if organisation.contact_email %><p><%= mail_to organisation.contact_email %></p><% end %>
+<% else %>
+  <h2><%= ct "payment.not_paid_heading" %></h2>
+  <p><%= ct "payment.not_paid" %></p>
+  <p><%= link_to ct("payment.try_again"), edit_conference_subscription_path(@registration) %></p>
+<% end %>

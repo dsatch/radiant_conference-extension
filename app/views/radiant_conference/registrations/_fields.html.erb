@@ -1,0 +1,41 @@
+<%# What the member's and the registrar's forms share. %>
+<p>
+  <%= f.radio_button :single_or_couple, "single" %>
+  <%= f.label :single_or_couple_single, ct("form.single") %>
+  <%= f.radio_button :single_or_couple, "couple" %>
+  <%= f.label :single_or_couple_couple, ct("form.couple") %>
+</p>
+<p class="partner">
+  <%= f.text_field :member_name, placeholder: ct("form.member_name"), "aria-label": ct("form.member_name"), maxlength: 255, size: 30 %>
+</p>
+<p class="partner">
+  <%= f.text_field :partner_name, placeholder: ct("form.partner_name"), "aria-label": ct("form.partner_name"), maxlength: 255, size: 30 %>
+</p>
+<p class="partner"><%= ct "form.option_columns" %></p>
+<ul id="conference_options" style="max-width: 500px; padding-left: 15px; list-style: none">
+  <%= render "radiant_conference/registrations/group_node", group: @conference.holder, level: 0 %>
+  <li class="total" style="text-align: right" hidden><%= ct "form.total" %> <span class="total"></span></li>
+</ul>
+<p>
+  <%= f.text_area :notes, placeholder: notes_hint, "aria-label": notes_hint, rows: 5, cols: 50 %>
+</p>
+<p>
+  <%= f.check_box :do_not_publish_contact_details %>
+  <%= f.label :do_not_publish_contact_details, ct("form.do_not_publish") %>
+</p>
+<p>
+  <%= f.check_box :first_conference %>
+  <%= f.label :first_conference, ct("form.first_conference") %>
+</p>
+<% if RadiantConference::Settings.ask_for_flight? %>
+  <p>
+    <%= f.label :pickup_from_incoming_flight, ct("form.flight") %>
+    <br>
+    <%= f.text_field :pickup_from_incoming_flight, maxlength: 255, size: 30 %>
+  </p>
+<% end %>
+<p>
+  <%= f.label :pickups_from_to_conference, ct("form.staying") %>
+  <br>
+  <%= f.text_field :pickups_from_to_conference, maxlength: 255, size: 30 %>
+</p>

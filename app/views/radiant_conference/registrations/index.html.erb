@@ -1,0 +1,13 @@
+<%= render "radiant_conference/registrations/parts", title: @page.heading %>
+<h2><%= @page.heading %></h2>
+<p>
+  <%= ct "download_as" %>
+  <%= link_to ct("csv"), conference_subscriptions_path(format: :csv) %>
+  <%= ct "or_as" %>
+  <%= link_to ct("xls"), conference_subscriptions_path(format: :xls) %>
+  <br>
+  <%= link_to ct("email.all"), email_conference_subscriptions_path %>
+  <br>
+  <%= link_to ct("invite.link"), invite_conference_subscriptions_path %>
+</p>
+<%= render "radiant_conference/registrations/table", page: @page, group_id: @conference.id %>

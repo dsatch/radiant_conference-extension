@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title><%= @receipt.title %></title>
+  <style>
+    body { font-family: sans-serif; margin: 2em; }
+    td { vertical-align: top; }
+    .price { text-align: right; padding-right: 10px; }
+    .choice { padding-left: 12px; }
+  </style>
+</head>
+<body>
+<% issuer = @receipt.issuer %>
+<table style="width: 100%">
+  <tr class="header">
+    <td>
+      <% if issuer.logo_url %><img alt="" class="logo" src="<%= issuer.logo_url %>"><% end %>
+      <h2><%= issuer.name %></h2>
+      <h1><%= @receipt.title %></h1>
+    </td>
+    <td class="address"><%= safe_join(issuer.postal_address_lines, tag.br) %></td>
+    <td class="contact-details">
+      <%= safe_join([("Tel #{issuer.phone}" if issuer.phone), ("Fax #{issuer.fax}" if issuer.fax), issuer.email, issuer.website,
+                     ([issuer.tax_label, issuer.tax_number].compact.join(" ") if issuer.tax_number)].compact, tag.br) %>
+    </td>
+  </tr>
+</table>
+<table style="width: 100%">
+  <tr>
+    <td style="width: 70%">
+      <strong><%= @receipt.check_details %></strong>
+      <p><%= safe_join([@receipt.member_name, *@receipt.address_lines], tag.br) %></p>
+    </td>
+    <td class="price" style="width: 30%"></td>
+  </tr>
+  <% @receipt.heads.each do |head| %>
+    <tr><td><b><%= head.name %></b></td><td class="price"></td></tr>
+    <% head.choices.each do |choice| %>
+      <tr><td colspan="2" class="choice"><%= choice.label %></td></tr>
+      <tr><td class="choice"><b><%= choice.name %></b></td><td class="price"></td></tr>
+    <% end %>
+  <% end %>
+  <tr>
+    <td class="subtotal price"><b><%= @receipt.total_label %></b></td>
+    <td class="price"><%= @receipt.total %></td>
+  </tr>
+  <tr>
+    <td><%= safe_join([@receipt.invoice_number, @receipt.tax_line, @receipt.paid_on].compact, tag.br) %></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>
+      <%= safe_join(@receipt.extras, tag.br) %>
+      <br>
+      <%= @receipt.notes_heading %>
+      <br>
+      <%= @receipt.notes %>
+    </td>
+    <td></td>
+  </tr>
+</table>
+</body>
+</html>

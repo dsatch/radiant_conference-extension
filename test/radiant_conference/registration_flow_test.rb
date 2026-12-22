@@ -92,7 +92,7 @@ class RegistrationFlowTest < Minitest::Test
         def couple? = single_or_couple == 'couple'
         def paid? = !paid_at.nil?
       end
-      load File.join(ARGV[0], "app/controllers/conference_subscriptions_controller.rb")
+      load File.join(ARGV[0], "legacy/app/controllers/conference_subscriptions_controller.rb")
       class ConferenceSubscriptionsController
         attr_accessor :params, :out, :current_reader, :flash
         def redirect_to(url) = @out = url.to_s

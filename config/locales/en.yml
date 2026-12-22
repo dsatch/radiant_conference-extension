@@ -1,3 +1,119 @@
----
 en:
   conference: Conference
+  config:
+    conference:
+      root_group_id: "conference group"
+      ask_flight_info_for_pickup: "ask for arrival time and flight"
+      receipt_title: "receipt title"
+      receipt_total_label: "receipt total label"
+      receipt_name: "receipt name (blank uses the organisation's)"
+      receipt_postal_address: "receipt postal address (blank uses the organisation's)"
+      receipt_phone: "receipt phone (blank uses the organisation's)"
+      receipt_fax: "receipt fax (blank uses the organisation's)"
+      receipt_email: "receipt email (blank uses the organisation's)"
+      receipt_website: "receipt website (blank uses the organisation's)"
+      receipt_tax_label: "receipt tax label (blank uses the organisation's)"
+      receipt_tax_number: "receipt tax number (blank uses the organisation's)"
+      receipt_logo_url: "receipt logo address (blank uses the organisation's)"
+      receipt_label_hotel: "receipt label for where they're staying"
+      receipt_label_flight_pickup: "receipt label for their flight"
+  conference_extension:
+    conference: Conference
+    receipt: Receipt
+    delete: Delete
+    download_as: Download spreadsheet as
+    or_as: or as
+    csv: "CSV (comma separated values)"
+    xls: "XLS (for Excel)"
+    all_link: "All conference registrations, not just this group"
+    confirm_delete: "There is no way to undo this. Are you REALLY sure you want to delete this conference registration?"
+    updated: Your conference registration has been updated
+    deleted: The conference registration was deleted
+    not_saved: "It wasn't saved, because:"
+    paid_online: "Your registration has been paid online. To change it, please contact the registrar."
+    no_receipt: "There's no receipt yet, as the registration hasn't been paid."
+    nothing_to_pay: "Your registration is saved, and there's nothing to pay online. The registrar will confirm it."
+    no_online_payment: "Your registration is saved, but this site isn't taking online payments at the moment. Please contact the registrar to pay."
+    no_conference: "There's no conference to register for at the moment."
+    registrars_only: You must be specified as a conference registrar to access this page
+    nothing_chosen: Choose the full conference or at least one day.
+    option_needed: "You must select an option for %{day}."
+    partner_option_needed: "You must select your partner's option for %{day}."
+    bad_date: The date paid isn't a date.
+    prices:
+      conference_price: Conference price
+      day_registration_fee: Day registration fee
+      day_registration_fee_note: "Use this if there is a fee for when day options are selected (as opposed to 'full conference'). Leave blank to not use this."
+      extra_levy: Extra levy
+      extra_levy_note: "Use this if there is an extra levy for this day or option that is not covered by the 'full conference' price."
+    columns:
+      name: Name
+      email: Email
+      phone: Phone
+      address: Address
+      registered_for: Registered for
+      paid_by: Paid by
+      date_paid: Date paid
+      levy: Levy
+      notes: Notes
+      edit: Edit
+    email:
+      heading: Email conference registrants
+      all: Email all conference registrants
+      group: Email these registrants
+      instructions: Copy and paste the text below into the BCC field of a new email
+      nobody: There's nobody to email yet.
+    invite:
+      heading: Conference registration
+      link: Find a member to register for the conference
+      instructions: "Search for a member to register for the conference:"
+      by_member_id: "Search by %{label}"
+      by_name: Search by name
+      by_email: Search by email
+      search: Search
+      results: "Results:"
+      none_found: No members were found.
+      or: ".. or"
+      new_member: create a new member
+    form:
+      heading: Conference options
+      for: "Conference registration for %{name}"
+      your_details: Your details
+      member_details: Update member details
+      single: Single
+      couple: Couple
+      member_name: Your own name
+      partner_name: Your partner's name
+      option_columns: "For each day's option, choose yours in the first column and your partner's in the second."
+      member_option: "%{name}, your choice"
+      partner_option: "%{name}, your partner's choice"
+      total: "TOTAL:"
+      notes: Please enter any special dietary requirements, and next of kin
+      registrar_notes: Please enter any special dietary requirements, conference residence and next of kin
+      do_not_publish: Please tick here if you DO NOT want your contact details printed in the conference proceedings
+      first_conference: Is this your first conference?
+      flight: "Would you like to be met at the airport/train station from your incoming journey? If so, please enter your arrival time and flight/train:"
+      staying: "Please enter where you will be staying:"
+      register: Register
+      payment_method: "Payment method:"
+      paid_amount: Paid amount
+      paid_at: Date paid
+      warning: "Warning:"
+      paid_warning: "a registration counts as paid when it has this date. DO NOT make it blank unless you are certain that the person hasn't paid."
+      save: Save conference registration
+    payment:
+      title: Conference payment
+      paid_heading: Online payment succeeded
+      paid: You are now signed up for the conference. See you there!
+      wrong_amount_heading: Your payment needs checking
+      wrong_amount: "Your payment went through, but for a different amount from your registration's. Please contact the registrar, who will sort it out."
+      not_paid_heading: Online payment
+      not_paid: Your online payment did not come through. Please try again.
+      try_again: Back to your registration
+    status:
+      registered: You are registered for our annual conference.
+      receipt: See your receipt and what you're registered for
+      not_registered: You are not registered for our annual conference.
+      register: Register online
+      or_download: or alternatively download a
+      form: registration form you can post with your payment

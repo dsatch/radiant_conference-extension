@@ -1,0 +1,6 @@
+<fieldset id="conference_settings">
+  <h3><%= t "conference_extension.conference" %></h3>
+  <% RadiantConference::Settings::DEFINITIONS.each_key do |key| %>
+    <p><%= edit_conference_config key %></p>
+  <% end %>
+</fieldset>

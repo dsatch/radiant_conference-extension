@@ -94,8 +94,8 @@ class RegistrationExportsTest < Minitest::Test
         def send_file(_, filename:) = @result = { "rows" => $sheet.rows, "filename" => filename }
       end
       # The old code's CSV branch renders FasterCSV.generate's result as text.
-      load File.join(root, "app/controllers/conference_subscriptions_controller.rb")
-      load File.join(root, "lib/conference/branch_admin_extension.rb")
+      load File.join(root, "legacy/app/controllers/conference_subscriptions_controller.rb")
+      load File.join(root, "legacy/lib/conference/branch_admin_extension.rb")
       BranchAdminController.send(:include, Conference::BranchAdminExtension)
 
       out = {}

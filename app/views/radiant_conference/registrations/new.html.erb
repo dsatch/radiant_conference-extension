@@ -1,0 +1,23 @@
+<%= render "radiant_conference/registrations/parts", title: ct("form.heading") %>
+<% details = RadiantMembershipManager::MembershipPages.details(@registration.reader.attributes, organisation:) %>
+<div class="details" style="float: right">
+  <h3><%= ct "form.your_details" %></h3>
+  <p>
+    <b><%= details.member_id_label %>:</b>
+    <%= details.member_id %>
+    <br>
+    <% details.rows.each do |label, value| %>
+      <b><%= label %>:</b>
+      <%= value %>
+      <br>
+    <% end %>
+  </p>
+</div>
+<h2><%= ct "form.heading" %></h2>
+<%= render "radiant_conference/registrations/errors" %>
+<%= form_for @registration, as: :conference_subscription, url: registration_url_for(@registration), html: { data: { conference: true } } do |f| %>
+  <%= f.hidden_field :reader_id %>
+  <%= render "radiant_conference/registrations/fields", f:, notes_hint: ct("form.notes") %>
+  <p><%= f.submit ct("form.register") %></p>
+<% end %>
+<%= conference_script %>

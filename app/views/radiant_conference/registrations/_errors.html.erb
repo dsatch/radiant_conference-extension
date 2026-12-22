@@ -1,0 +1,8 @@
+<% if @problems.present? %>
+  <div id="errorExplanation" class="errorExplanation">
+    <p><%= ct "not_saved" %></p>
+    <ul>
+      <% @problems.each do |problem| %><li><%= problem %></li><% end %>
+    </ul>
+  </div>
+<% end %>

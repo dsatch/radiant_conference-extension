@@ -1,0 +1,8 @@
+<%= render "radiant_conference/registrations/parts", title: ct("email.heading") %>
+<h2><%= ct "email.heading" %><%= ": #{group_name(@group)}" if @group %></h2>
+<% if @addresses.empty? %>
+  <p><%= ct "email.nobody" %></p>
+<% else %>
+  <p><%= ct "email.instructions" %></p>
+  <p id="addresses"><%= @addresses %></p>
+<% end %>

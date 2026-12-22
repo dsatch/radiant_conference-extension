@@ -1,0 +1,11 @@
+<div class="box" id="conference_settings">
+  <h3>
+    <div class="actions">
+      <%= button_to t("edit"), edit_admin_reader_settings_url, method: :get %>
+    </div>
+    <%= t "conference_extension.conference" %>
+  </h3>
+  <% RadiantConference::Settings::DEFINITIONS.each_key do |key| %>
+    <p class="ruled"><%= show_conference_config key %></p>
+  <% end %>
+</div>

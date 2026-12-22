@@ -2,7 +2,7 @@ require "rake/testtask"
 
 Rake::TestTask.new(:test) do |t|
   t.libs << "test" << "lib"
-  t.pattern = "test/radiant_conference/**/*_test.rb"
+  t.pattern = "test/**/*_test.rb"
   t.warning = false
 end
 

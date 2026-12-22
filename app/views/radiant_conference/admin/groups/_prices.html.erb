@@ -1,0 +1,15 @@
+<%# A conference group's prices, in whole dollars. %>
+<% conference = RadiantConference::Conference.current %>
+<% if conference && [@group.id, *@group.ancestor_ids].include?(conference.id) %>
+  <% fields = @group.id == conference.id ? %i[conference_price day_registration_fee] : %i[conference_price extra_levy] %>
+  <fieldset id="conference_prices">
+    <h3><%= t "conference_extension.conference" %></h3>
+    <% fields.each do |field| %>
+      <p class="<%= field %>">
+        <%= label_tag "group_#{field}", t("conference_extension.prices.#{field}") %>
+        $ <%= number_field_tag "group[#{field}]", @group[field], id: "group_#{field}", class: "textbox", min: 0, step: 1 %>
+        <% unless field == :conference_price %><span class="note"><%= t "conference_extension.prices.#{field}_note" %></span><% end %>
+      </p>
+    <% end %>
+  </fieldset>
+<% end %>

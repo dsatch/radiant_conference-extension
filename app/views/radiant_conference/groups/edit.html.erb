@@ -1,0 +1,38 @@
+<%# The registrar's form for a member's registration. %>
+<% reader = @registration.reader %>
+<%= render "radiant_conference/registrations/parts", title: ct("form.for", name: reader.name) %>
+<h2><%= ct "form.for", name: reader.name %></h2>
+<%= render "radiant_conference/registrations/errors" %>
+<%= form_for @registration, as: :conference_subscription, url: registration_url_for(@registration), html: { data: { conference: true } } do |f| %>
+  <%= f.hidden_field :reader_id %>
+  <div class="member_details" style="width: 30%; float: right">
+    <h2><%= ct "form.member_details" %></h2>
+    <%= fields_for "conference_subscription[reader_attributes]", reader do |r| %>
+      <% %i[forename surname nickname post_line1 post_line2 post_city post_province post_country postcode phone mobile].each do |field| %>
+        <p>
+          <%= r.label field, t("radiant_membership_manager.branch_admin.fields.#{field}") %>
+          <br>
+          <%= r.text_field field %>
+        </p>
+      <% end %>
+      <p id="email"><%= t "radiant_membership_manager.branch_admin.fields.email" %>: <%= reader.email %></p>
+    <% end %>
+  </div>
+  <%= render "radiant_conference/registrations/fields", f:, notes_hint: ct("form.registrar_notes") %>
+  <p>
+    <%= f.label :payment_method, ct("form.payment_method") %>
+    <%= f.select :payment_method, RadiantConference::Registration::PAYMENT_METHODS %>
+  </p>
+  <p>
+    <%= f.label :paid_amount, ct("form.paid_amount") %>
+    <%= f.number_field :paid_amount, min: 0, step: 1 %>
+  </p>
+  <p>
+    <%= f.label :paid_at, ct("form.paid_at") %>
+    <%= f.date_field :paid_at, value: @registration.paid_at&.to_date&.iso8601 %>
+    <br>
+    <span class="notice"><b><%= ct "form.warning" %></b> <%= ct "form.paid_warning" %></span>
+  </p>
+  <p><%= f.submit ct("form.save") %></p>
+<% end %>
+<%= conference_script %>
