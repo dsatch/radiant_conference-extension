@@ -46,7 +46,7 @@ module RadiantConference
     def edit
       return render(:new) if RegistrationFlow.editable?(@registration, registrar: registrar?)
 
-      turn_away ct("paid_online")
+      turn_away ct("locked")
     end
 
     # Someone who already has a registration changes that one.
@@ -148,7 +148,7 @@ module RadiantConference
     # Saves what was posted, joins the groups once it's paid, and goes on.
     def save_registration
       fields = RegistrationFlow.permitted(posted, subscription: @registration, current_reader_id: current_reader.id, registrar: registrar?)
-      return turn_away(RegistrationFlow.editable?(@registration, registrar: registrar?) ? RegistrarPages::DENIED : ct("paid_online")) if fields.nil?
+      return turn_away(RegistrationFlow.editable?(@registration, registrar: registrar?) ? RegistrarPages::DENIED : ct("locked")) if fields.nil?
 
       creating = @registration.new_record?
       assign(fields)
@@ -227,7 +227,7 @@ module RadiantConference
       when :pay_online then pay_online_conference_subscription_path(@registration)
       when :conference_group
         Conference.current&.id == @conference.id ? conference_group_path(@conference.id) : conference_subscriptions_path
-      else @registration.paid_online? && !registrar? ? details_path : edit_conference_subscription_path(@registration)
+      else edit_conference_subscription_path(@registration)
       end
     end
 

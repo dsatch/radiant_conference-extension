@@ -10,7 +10,7 @@ module RadiantConference
   #
   # Everything is unchanged except three things, as decided on 16 December
   # 2026: who may set what is spelt out for Rails 8's strong parameters
-  # (see `permitted`); a registration paid online can only be changed by a
+  # (see `permitted`); a paid registration can only be changed by a
   # registrar (see `editable?`);
   # and each group is joined once (see `save`).
   module RegistrationFlow
@@ -27,13 +27,10 @@ module RadiantConference
       subscription.reader_id == current_reader_id || registrar
     end
 
-    # A registration paid online can't be changed by its member; a
-    # registrar can change it. As decided, `registrar` is the person
-    # editing: the old edit page asked whether the registration's own
-    # member was a registrar, so a registrar opening a member's edit link
-    # was sent back, and a member who was a registrar could change theirs.
+    # Once a registration is paid, however it was paid, only a registrar
+    # can change it (Dean, 23 December 2026). `registrar` is the person editing.
     def self.editable?(subscription, registrar:)
-      !(RegistrationStatus.paid_online?(subscription) && !registrar)
+      !(RegistrationStatus.paid?(subscription) && !registrar)
     end
 
     # The registration fields each form sets, which Rails 8 needs listed
@@ -49,7 +46,7 @@ module RadiantConference
     # The posted fields the person may set on `subscription`, the
     # registration as it was before the post, or nil if they may set none:
     # a member naming another reader's registration, or saving their own
-    # once it's paid online.
+    # once it's paid.
     def self.permitted(fields, subscription:, current_reader_id:, registrar:)
       fields = fields.to_h.transform_keys(&:to_s)
       return nil if !registrar && fields.key?("reader_id") && fields["reader_id"].to_i != current_reader_id

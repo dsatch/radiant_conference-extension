@@ -57,7 +57,7 @@ Prices are whole dollars. The form adds up the total as people choose, and the s
 
 The levy is paid through the membership manager's payment provider (its `membership.payment_provider` setting). A payment is recorded when the member comes back, or from the provider's own notice at `/conference_subscriptions/payment_notification`, whichever is first, and only once. If the amount paid isn't the levy, the registration isn't marked paid, the member is asked to contact the registrar, and the log says so.
 
-A registration paid online can only be changed by a registrar.
+Once a registration is paid, by any method, only a registrar can change it.
 
 ## Settings
 
@@ -68,7 +68,7 @@ All on the reader extension's settings page, under "Conference":
 | `conference.root_group_id` | The conference group. Blank when there's no conference. |
 | `conference.ask_flight_info_for_pickup` | Whether the form asks for an arrival time and flight. |
 | `conference.receipt_title`, `conference.receipt_total_label` | The receipt's title and its total's label. |
-| `conference.receipt_name`, `_postal_address`, `_phone`, `_fax`, `_email`, `_website`, `_tax_label`, `_tax_number`, `_logo_url` | Who the receipt is from. Each left blank uses the organisation's own, from the membership settings, so a conference run under another name or tax number can say so. |
+| `conference.receipt_name`, `_postal_address`, `_phone`, `_fax`, `_email`, `_website`, `_tax_label`, `_tax_number`, `_logo_url` | Who the receipt is from. Each left blank uses the organisation's own, from the membership settings, so a conference run under another name or tax number (such as a GST number) can say so. With no tax number in either place, the receipt shows none. |
 | `conference.receipt_label_hotel`, `conference.receipt_label_flight_pickup` | The receipt's labels for where they're staying and their flight. |
 
 The wording is in `config/locales/en.yml`; a site can change any of it in its own locale file.
@@ -100,6 +100,7 @@ What's different:
 - Registering needs at least one choice, and an option for each day that has them. The old page's script asked for the options.
 - The "Extra levy" box on a group's page shows the extra levy. It used to show the day registration fee.
 - The registrar's date paid is one date box.
+- A member can't change a registration once it's paid, however it was paid.
 - With no conference set, its pages say so.
 - The receipt's organisation, address and tax number come from the settings.
 

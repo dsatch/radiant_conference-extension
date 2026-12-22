@@ -30,7 +30,7 @@ en:
     updated: Your conference registration has been updated
     deleted: The conference registration was deleted
     not_saved: "It wasn't saved, because:"
-    paid_online: "Your registration has been paid online. To change it, please contact the registrar."
+    locked: "Your registration has been paid. To change it, please contact the registrar."
     no_receipt: "There's no receipt yet, as the registration hasn't been paid."
     nothing_to_pay: "Your registration is saved, and there's nothing to pay online. The registrar will confirm it."
     no_online_payment: "Your registration is saved, but this site isn't taking online payments at the moment. Please contact the registrar to pay."

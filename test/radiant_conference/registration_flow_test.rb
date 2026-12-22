@@ -56,7 +56,7 @@ class RegistrationFlowTest < Minitest::Test
       "before" => { "payment_method" => "cheque", "paid_amount" => 120, "paid_at" => "2027-02-01", "group_ids" => [2] },
       "fields" => { "single_or_couple" => "couple", "group_ids" => ["2", "3"] },
       "params" => { "conference_day_3_option" => "31", "conference_day_3_partner_option" => "31" } },
-    { "action" => "update", "current" => 5, "holder_price" => 0,
+    { "action" => "update", "current" => 8, "holder_price" => 0,
       "before" => { "payment_method" => "credit-card", "paid_amount" => 0, "paid_at" => "2027-02-01", "group_ids" => [3] },
       "fields" => { "single_or_couple" => "single", "group_ids" => ["3"] }, "params" => {} }
   ].then { |cases| JSON.parse(JSON.generate(cases), freeze: true) }
@@ -186,18 +186,19 @@ class RegistrationFlowTest < Minitest::Test
     assert F.may_open?(sub, current_reader_id: 8, registrar: true)
   end
 
-  # The person editing must be a registrar to change a registration paid
-  # online.
-  def test_a_registration_paid_online_can_be_changed_only_by_a_registrar
+  # The person editing must be a registrar to change a paid registration.
+  def test_a_paid_registration_can_be_changed_only_by_a_registrar
     assert F.editable?(Sub.new(paid_at: nil, payment_method: "online"), registrar: false)
-    assert F.editable?(Sub.new(paid_at: NOW, payment_method: "cheque"), registrar: false)
-    refute F.editable?(Sub.new(paid_at: NOW, payment_method: "online"), registrar: false)
-    assert F.editable?(Sub.new(paid_at: NOW, payment_method: "online"), registrar: true)
+    assert F.editable?(Sub.new(paid_at: nil, payment_method: "cheque"), registrar: false)
+    %w[cheque direct-credit credit-card online no-charge].each do |method|
+      refute F.editable?(Sub.new(paid_at: NOW, payment_method: method), registrar: false), method
+      assert F.editable?(Sub.new(paid_at: NOW, payment_method: method), registrar: true), method
+    end
   end
 
   # Saving is checked too, against the registration as it was, so a
   # member can't post a change, even one naming another payment method.
-  def test_a_member_can_t_save_a_registration_paid_online
+  def test_a_member_can_t_save_a_paid_registration
     paid = Sub.new(reader_id: 5, paid_at: NOW, payment_method: "online")
     posted = { "group_ids" => ["2", "3"], "payment_method" => "cheque" }
     assert_nil F.permitted(posted, subscription: paid, current_reader_id: 5, registrar: false)

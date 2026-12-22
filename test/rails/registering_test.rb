@@ -119,19 +119,39 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     assert_equal 120, registration.reload.levy
   end
 
-  test "one paid online can only be changed by a registrar" do
-    registration = registered(@ann, method: "online")
+  test "once it's paid, by any method, only a registrar can change it" do
+    registration = registered(@ann)
     sign_in @ann
-    get at(registration, "edit")
-    assert_redirected_to "/membership/details"
-    assert_match(/paid online/, flash[:error])
-    patch at(registration), params: form([@saturday])
-    assert_match(/paid online/, flash[:error])
-    post "/conference_subscriptions", params: form([@saturday])
-    assert_match(/paid online/, flash[:error])
-    assert_equal [@friday.id, @trip.id], registration.reload.group_ids
+    %w[online cheque no-charge].each do |method|
+      registration.update!(payment_method: method)
+      get at(registration, "edit")
+      assert_redirected_to "/membership/details"
+      assert_equal "Your registration has been paid. To change it, please contact the registrar.", flash[:error], method
+      patch at(registration), params: form([@saturday])
+      assert_match(/has been paid/, flash[:error], method)
+      post "/conference_subscriptions", params: form([@saturday])
+      assert_match(/has been paid/, flash[:error], method)
+      assert_equal [@friday.id, @trip.id], registration.reload.group_ids, method
+    end
     get at(registration, "pay_online")
     assert_redirected_to at(registration, "receipt")
+    sign_in @rae
+    get at(registration, "edit")
+    assert_response :success
+  end
+
+  test "the receipt's tax number: the conference's, or the organisation's, or none" do
+    registration = registered(@ann)
+    sign_in @ann
+    receipt = -> { get at(registration, "receipt"); css_select("body").text }
+    assert_no_match(/GST/, receipt.())
+    settings("membership.tax_label" => "GST#", "membership.tax_number" => "11-111-111")
+    assert_equal 2, receipt.().scan("GST# 11-111-111").size, "at the top and under the total"
+    settings("conference.receipt_tax_number" => "22-222-222")
+    assert_equal 2, receipt.().scan("GST# 22-222-222").size
+    assert_no_match(/11-111-111/, receipt.())
+    settings("conference.receipt_tax_number" => " ", "membership.tax_number" => "")
+    assert_no_match(/GST/, receipt.())
   end
 
   test "coming back from paying records it and joins the groups, once" do
