@@ -11,7 +11,7 @@ class RegisteringTest < ActionDispatch::IntegrationTest
   test "every page needs a signed-in reader" do
     registration = registered(@ann)
     ["/conference_subscriptions", "/conference_subscriptions/new", "/conference_subscriptions/invite", "/conference_subscriptions/email",
-     at(registration, "edit"), at(registration, "receipt"), at(registration, "pay_online"), "/branch_admin/#{@friday.id}"].each do |path|
+     at(registration, "edit"), at(registration, "receipt"), at(registration, "pay_online"), "/group_admin/#{@friday.id}"].each do |path|
       get path
       assert_redirected_to "/account/login", path
     end

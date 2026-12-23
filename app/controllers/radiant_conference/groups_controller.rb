@@ -2,7 +2,7 @@ require "csv"
 require "spreadsheet"
 
 module RadiantConference
-  # The branch admin pages of the conference's groups, for its registrars:
+  # The group admin pages of the conference's groups, for its registrars:
   # who is registered for a group, and a member's registration.
   class GroupsController < ApplicationController
     before_action :load_group

@@ -18,7 +18,7 @@ Gem::Specification.new do |spec|
     Dir["{app,config,db}/**/*", "lib/radiant_conference.rb", "lib/radiant_conference/**/*", "README.md"]
   end
 
-  # Its readers, groups, settings, branch admin and online payments.
+  # Its readers, groups, settings, group admin and online payments.
   spec.add_dependency "radiant_membership_manager"
   spec.add_dependency "bigdecimal"
   spec.add_dependency "csv"

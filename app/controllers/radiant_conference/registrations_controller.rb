@@ -142,7 +142,7 @@ module RadiantConference
 
       @posted ||= params[:conference_subscription]
                         .permit(*(RegistrationFlow::REGISTRAR_FIELDS - %w[group_ids reader_attributes]), group_ids: [],
-                                reader_attributes: RadiantMembershipManager::BranchAdmin::FIELDS).to_h
+                                reader_attributes: RadiantMembershipManager::GroupAdmin::FIELDS).to_h
     end
 
     # Saves what was posted, joins the groups once it's paid, and goes on.
@@ -188,7 +188,7 @@ module RadiantConference
       @bad_date = ct("bad_date")
     end
 
-    # Only what's changed is checked, as on the branch admin pages, so an
+    # Only what's changed is checked, as on the group admin pages, so an
     # old record with a gap can still be registered.
     def assign_reader(fields)
       @reader_changes = @registration.reader

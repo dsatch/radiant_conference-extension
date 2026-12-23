@@ -12,7 +12,7 @@ class RegistrationExportsTest < Minitest::Test
 
   ROOT = File.expand_path("../..", __dir__)
 
-  # Runs the old Rails 2.3 controller and branch admin code in a separate
+  # Runs the old Rails 2.3 controller and group admin code in a separate
   # Ruby, with Rails, the spreadsheet library and CSV stubbed: spreadsheet
   # rows keep their values until the end, as the library did, and CSV rows
   # are copied when added. Returns every download as JSON.

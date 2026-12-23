@@ -28,22 +28,22 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     delete at(registration)
     assert Registration.exists?(registration.id)
     ["", ".csv", ".xls", "/email", "/edit/1001"].each do |page|
-      get "/branch_admin/#{@conference.id}#{page}"
+      get "/group_admin/#{@conference.id}#{page}"
       assert_match(/must be specified as a conference registrar/, response.body, page)
       assert_equal "text/html", response.media_type
       assert_no_match(/ann@example.nz/, response.body)
     end
   end
 
-  test "another group's branch admin pages are still the membership manager's" do
+  test "another group's group admin pages are still the membership manager's" do
     page = Page.create!(title: "Waikato", slug: "waikato", breadcrumb: "Waikato", status_id: 100, parent: @home)
     PageField.create!(page_id: page.id, name: "secretary_reader_id", content: @bob.id.to_s)
     @other.update!(homepage_id: page.id)
     @bob.groups << @other
     sign_in @bob
-    get "/branch_admin/#{@other.id}"
+    get "/group_admin/#{@other.id}"
     assert_response :success
-    assert_equal "radiant_membership_manager/branch_admin", controller.controller_path
+    assert_equal "radiant_membership_manager/group_admin", controller.controller_path
   end
 
   test "all registrations: the paid ones, with a row for a partner" do
@@ -54,18 +54,18 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     assert_select "h2", "All conference registrations (2)"
     assert_select "tbody tr", 2
     assert_select "th", "Tree number"
-    assert_select "tbody tr:first-child a[href='/branch_admin/#{@trip.id}']", "Field trip"
-    assert_select "a[href='/branch_admin/#{@conference.id}/edit/1001']"
-    get "/branch_admin/#{@trip.id}"
+    assert_select "tbody tr:first-child a[href='/group_admin/#{@trip.id}']", "Field trip"
+    assert_select "a[href='/group_admin/#{@conference.id}/edit/1001']"
+    get "/group_admin/#{@trip.id}"
     assert_select "h2", "Field trip Registrants (1)"
-    get "/branch_admin/#{@talks.id}"
+    get "/group_admin/#{@talks.id}"
     assert_select "tbody td", "Pat"
   end
 
   test "the downloads" do
     registered(@ann, groups: [@conference, @friday, @saturday, @trip])
     sign_in @rae
-    { "/conference_subscriptions" => /All conference subscriptions/, "/branch_admin/#{@friday.id}" => /Friday/ }.each do |path, name|
+    { "/conference_subscriptions" => /All conference subscriptions/, "/group_admin/#{@friday.id}" => /Friday/ }.each do |path, name|
       get "#{path}.csv"
       assert_match name, response.headers["Content-Disposition"]
       row = CSV.parse(response.body, headers: true).first
@@ -80,7 +80,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
   test "the email list leaves out placeholder addresses" do
     [@ann, @una].each { registered(_1) }
     sign_in @rae
-    ["/conference_subscriptions/email", "/branch_admin/#{@friday.id}/email"].each do |path|
+    ["/conference_subscriptions/email", "/group_admin/#{@friday.id}/email"].each do |path|
       get path
       assert_equal '"Ann Smith" <ann@example.nz>', css_select("#addresses").text
     end
@@ -90,7 +90,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     registered(@ann)
     sign_in @rae
     post "/conference_subscriptions/invite", params: { nzffa_id: "1001" }
-    assert_redirected_to "/branch_admin/#{@conference.id}/edit/1001"
+    assert_redirected_to "/group_admin/#{@conference.id}/edit/1001"
     post "/conference_subscriptions/invite", params: { name: "smi" }
     assert_equal ["1001", "Ann Smith", "ann@example.nz", "Friday, Field trip", "Edit"], css_select("tbody td").map { _1.text.strip }
     post "/conference_subscriptions/invite", params: { email: "bob@" }
@@ -103,7 +103,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
 
   test "registering someone, with their payment and details" do
     sign_in @rae
-    get "/branch_admin/#{@conference.id}/edit/1001"
+    get "/group_admin/#{@conference.id}/edit/1001"
     assert_response :success
     assert_select "input[name='conference_subscription[reader_attributes][surname]'][value=Smith]"
     assert_select "input[name*=email]", 0
@@ -119,7 +119,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     [@friday, @trip, @other].each { @ann.groups << _1 }
     sign_in @rae
     patch at(registration), params: form([@saturday], **registrar_fields(paid_amount: "120", paid_at: registration.paid_at.to_date.iso8601))
-    assert_redirected_to "/branch_admin/#{@conference.id}"
+    assert_redirected_to "/group_admin/#{@conference.id}"
     assert_equal registration.paid_at.to_i, registration.reload.paid_at.to_i, "the same date keeps its time"
     assert_equal [@saturday.id, @other.id].sort, groups_of(@ann)
   end

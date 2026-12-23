@@ -15,9 +15,9 @@ RadiantConference::Engine.routes.draw do
     end
   end
 
-  # The branch admin pages of the conference's own groups. Any other
+  # The group admin pages of the conference's own groups. Any other
   # group's go on to the membership manager.
-  scope "branch_admin/:group_id", constraints: { group_id: /\d+/ } do
+  scope "group_admin/:group_id", constraints: { group_id: /\d+/ } do
     constraints ->(request) { RadiantConference::Conference.current&.group(request.path_parameters[:group_id]) } do
       get "/", to: "groups#index", as: :conference_group
       get "email", to: "groups#email", as: :conference_group_email

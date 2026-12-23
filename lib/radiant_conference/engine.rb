@@ -12,7 +12,7 @@ module RadiantConference
     version        RadiantConference::VERSION
     url            "https://github.com/dsatch/radiant_conference-extension"
 
-    # Ahead of the membership manager's, as the branch admin pages of a
+    # Ahead of the membership manager's, as the group admin pages of a
     # conference's groups are the conference's own (config/routes.rb).
     initializer "radiant_conference.routes", before: "radiant_membership_manager.routes" do |app|
       app.routes.prepend { mount RadiantConference::Engine, at: "/", as: :radiant_conference }

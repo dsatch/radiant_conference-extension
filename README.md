@@ -39,7 +39,7 @@ Secretaries are the readers in the membership manager's secretaries group, the `
 Registrars open these; anyone else is sent to their membership details page, or shown a page saying they need to be a registrar.
 
 - `/conference_subscriptions` lists every paid registration, with a row of its own for a couple's partner, and downloads them as CSV or Excel.
-- `/branch_admin/` and a conference group's id lists who is in that group, member and partner each where they are in it, with the same downloads. Every other group's branch admin pages stay the membership manager's.
+- `/group_admin/` and a conference group's id lists who is in that group, member and partner each where they are in it, with the same downloads. Every other group's group admin pages stay the membership manager's.
 - Each list has a page of email addresses to paste into BCC. It leaves out the placeholder addresses some members have.
 - "Find a member" searches by membership number, name or email.
 - The registration form for a member also takes their address and phone, the payment method, the amount and the date paid. Registrars can't change a member's email address: members do that themselves, on their account page.

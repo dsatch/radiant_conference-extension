@@ -10,12 +10,12 @@
     <%= fields_for "conference_subscription[reader_attributes]", reader do |r| %>
       <% %i[forename surname nickname post_line1 post_line2 post_city post_province post_country postcode phone mobile].each do |field| %>
         <p>
-          <%= r.label field, t("radiant_membership_manager.branch_admin.fields.#{field}") %>
+          <%= r.label field, t("radiant_membership_manager.group_admin.fields.#{field}") %>
           <br>
           <%= r.text_field field %>
         </p>
       <% end %>
-      <p id="email"><%= t "radiant_membership_manager.branch_admin.fields.email" %>: <%= reader.email %></p>
+      <p id="email"><%= t "radiant_membership_manager.group_admin.fields.email" %>: <%= reader.email %></p>
     <% end %>
   </div>
   <%= render "radiant_conference/registrations/fields", f:, notes_hint: ct("form.registrar_notes") %>
