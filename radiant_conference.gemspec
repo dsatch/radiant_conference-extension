@@ -3,7 +3,7 @@ require_relative "lib/radiant_conference/version"
 Gem::Specification.new do |spec|
   spec.name        = "radiant_conference"
   spec.version     = RadiantConference::VERSION
-  spec.authors     = [ "Dean Satchell" ]
+  spec.authors     = [ "Benny Degezelle", "Dean Satchell" ]
   spec.homepage    = "https://github.com/dsatch/radiant_conference-extension"
   spec.summary     = "Conference registration for Radiant CMS."
   spec.description = "Members register for a conference, its days and options, and pay online."
@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = spec.homepage
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    Dir["{app,config,db}/**/*", "lib/radiant_conference.rb", "lib/radiant_conference/**/*", "README.md"]
+    Dir["{app,config,db}/**/*", "lib/radiant_conference.rb", "lib/radiant_conference/**/*", "LICENSE", "README.md"]
   end
 
   # Its readers, groups, settings, group admin and online payments.

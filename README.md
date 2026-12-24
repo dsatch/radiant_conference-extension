@@ -115,6 +115,6 @@ The rules in `lib/radiant_conference` are plain Ruby, and their tests run the ol
 
 ## License
 
-The source code is released under the MIT license and is copyright (c) 2011-2014 NZFFA.
+The source code is released under the MIT license (see [LICENSE](LICENSE)) and is copyright (c) 2011-2014 NZFFA.
 
 Created by Benny Degezelle and Dean Satchell.
