@@ -20,11 +20,11 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     sign_in @bob
     ["", ".csv", ".xls", "/invite", "/email"].each do |page|
       get "/conference_subscriptions#{page}"
-      assert_redirected_to "/membership/details", page
+      assert_redirected_to "/account", page
       assert_equal "You do not have registrar access", flash[:error]
     end
     post "/conference_subscriptions/invite", params: { name: "Smith" }
-    assert_redirected_to "/membership/details"
+    assert_redirected_to "/account"
     delete at(registration)
     assert Registration.exists?(registration.id)
     ["", ".csv", ".xls", "/email", "/edit/1001"].each do |page|
@@ -175,10 +175,12 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     secretaries = group("Secretaries")
     settings("membership.secretary_group_id" => secretaries.id.to_s)
     [@rae, @bob].each { _1.groups << secretaries }
-    { @rae => "/conference_subscriptions/invite/", @bob => "/membership/register" }.each do |secretary, path|
+    { @rae => "/conference_subscriptions/invite/", @bob => "/become-a-member" }.each do |secretary, path|
       sign_in secretary
-      post "/membership/register", params: { reader: { forename: "Sam", surname: "Tane", pdnlb: "sam#{secretary.id}@example.nz", password: "Pinewood7",
-                                                       password_confirmation: "Pinewood7", post_line1: "1 Road", post_city: "Napier", postcode: "4110" } }
+      get "/become-a-member"
+      post "/become-a-member", params: { reader: { forename: "Sam", surname: "Tane", email: "", password: "Pinewood7",
+                                                   password_confirmation: "Pinewood7", post_line1: "1 Road", post_city: "Napier", postcode: "4110" },
+                                         session[:email_field] => "sam#{secretary.id}@example.nz" }
       assert_redirected_to path
     end
   end

@@ -93,11 +93,11 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     post "/conference_subscriptions", params: form([@saturday], paid_amount: 120, paid_at: "2026-12-01", payment_method: "no-charge")
     assert_equal [nil, 0, "online"], [mine.paid_at, mine.paid_amount, mine.payment_method]
     post "/conference_subscriptions", params: form([@saturday], reader_id: bob.reader_id)
-    assert_redirected_to "/membership/details"
+    assert_redirected_to "/account"
     assert_equal "You do not have registrar access", flash[:error]
     patch at(bob), params: form([@saturday])
     get at(bob, "edit")
-    assert_redirected_to "/membership/details"
+    assert_redirected_to "/account"
     get at(bob, "pay_online")
     get at(bob, "receipt")
     delete at(bob)
@@ -125,7 +125,7 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     %w[online cheque no-charge].each do |method|
       registration.update!(payment_method: method)
       get at(registration, "edit")
-      assert_redirected_to "/membership/details"
+      assert_redirected_to "/account"
       assert_equal "Your registration has been paid. To change it, please contact the registrar.", flash[:error], method
       patch at(registration), params: form([@saturday])
       assert_match(/has been paid/, flash[:error], method)
@@ -198,7 +198,7 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     registration = registered(@ann, paid: false).tap { _1.update!(levy: 0) }
     sign_in @ann
     get at(registration, "pay_online")
-    assert_redirected_to "/membership/details"
+    assert_redirected_to "/account"
     assert_match(/nothing to pay/, flash[:error])
     registration.update!(levy: 10)
     ConferenceSite::Payments.gateway = ConferenceSite::Payments::None.new
@@ -212,7 +212,7 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     registration = registered(@ann, partner: @talks, paid: false, pickups_from_to_conference: "Tree Hotel")
     sign_in @ann
     get at(registration, "receipt")
-    assert_redirected_to "/membership/details"
+    assert_redirected_to "/account"
     registration.update!(paid_at: Time.current, paid_amount: 160)
     @trip.update!(name: "Field trip<r:hide> (max 40)</r:hide>")
     get at(registration, "receipt")
@@ -229,21 +229,21 @@ class RegisteringTest < ActionDispatch::IntegrationTest
     sign_in @ann
     %w[/conference_subscriptions/new /conference_subscriptions /conference_subscriptions/invite].each do |path|
       get path
-      assert_redirected_to "/membership/details"
+      assert_redirected_to "/account"
       assert_match(/no conference/, flash[:error])
     end
-    get "/membership/details"
-    get "/membership/details"
-    assert_select "td h2", { text: "Conference", count: 0 }
+    get "/account"
+    get "/account"
+    assert_select ".conference h3", { text: "Conference", count: 0 }
   end
 
   test "the member's details page says whether they're registered" do
     sign_in @ann
-    get "/membership/details"
-    assert_select "td h2", "Conference"
+    get "/account"
+    assert_select ".conference h3", "Conference"
     assert_select "a[href='/conference_subscriptions/new']", "Register online"
     registration = registered(@ann)
-    get "/membership/details"
+    get "/account"
     assert_select "a[href='#{at(registration, "receipt")}']"
   end
 

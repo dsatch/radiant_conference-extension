@@ -19,11 +19,11 @@ module RadiantConference
     end
 
     # Where the conference reaches into other extensions' classes, all
-    # listed here: its status is on the member's details page, its prices
+    # listed here: its status is on the member's account page, its prices
     # on a group's edit page and its settings on the reader's; and a
     # secretary who is a registrar goes on to register a new reader for it.
     REGIONS = [
-      [:account, :membership_details, :main, "radiant_conference/registrations/status", {}],
+      [:account, :dashboard, :main, "radiant_conference/registrations/status", {}],
       [:group, :edit, :form, "radiant_conference/admin/groups/prices", { after: "edit_group" }],
       [:reader_configuration, :show, :settings, "radiant_conference/admin/reader_configuration/show", {}],
       [:reader_configuration, :edit, :form, "radiant_conference/admin/reader_configuration/edit", {}]
@@ -33,7 +33,7 @@ module RadiantConference
       Settings.register
       Engine.add_regions
       RadiantReader::Admin::ReaderConfigurationController.helper(SettingsHelper)
-      RadiantMembershipManager::MembershipController.helper(ConferenceHelper)
+      RadiantReader::AccountsController.helper(ConferenceHelper)
       RadiantMembershipManager.next_for_secretary = ->(secretary) { Conference.current&.invite_path(secretary) }
     end
 

@@ -17,7 +17,7 @@ Prices are entered on each group's edit page in the admin, in the conference pri
 - **Online:** a signed-in reader chooses the full conference or individual days, an option for each day, and whether they are coming alone or as a couple. The partner chooses their own options. The levy is worked out from the groups' prices, and the reader pays online through the payment provider the membership manager is set up with (`radiant_windcave` for NZFFA).
 - **Through the registrar:** conference registrars, the readers listed in the `registrar_access_reader_ids` field on the conference group's home page, can register any reader. They can record payment by other means or mark a registration as no charge, and look readers up by membership number, name or email.
 
-Once a registration is paid, the reader is added to the groups they registered for. Their registration status shows on their membership details page.
+Once a registration is paid, the reader is added to the groups they registered for. Their registration status shows on their account page.
 
 ## Sending secretaries on to register a reader for the conference
 
@@ -36,7 +36,7 @@ Secretaries are the readers in the membership manager's secretaries group, the `
 
 ## The registrar's pages
 
-Registrars open these; anyone else is sent to their membership details page, or shown a page saying they need to be a registrar.
+Registrars open these; anyone else is sent to their account page, or shown a page saying they need to be a registrar.
 
 - `/conference_subscriptions` lists every paid registration, with a row of its own for a couple's partner, and downloads them as CSV or Excel.
 - `/group_admin/` and a conference group's id lists who is in that group, member and partner each where they are in it, with the same downloads. Every other group's group admin pages stay the membership manager's.
@@ -87,7 +87,7 @@ Then copy and run its migration:
 bin/rails radiant_conference:install:migrations db:migrate
 ```
 
-If the site has the assets extension, a PDF among the conference page's assets is offered on the membership details page, as a form to print and post.
+If the site has the assets extension, a PDF among the conference page's assets is offered on the account page, as a form to print and post.
 
 ### Moving from the Rails 2.3 extension
 

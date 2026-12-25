@@ -13,7 +13,7 @@ module RadiantConference
     def organisation = RadiantMembershipManager.organisation
     def registrar? = !!@conference&.registrar?(current_reader)
     def ct(key, **values) = t("conference_extension.#{key}", **values)
-    def details_path = membership_manager.membership_details_path
+    def details_path = radiant_reader.reader_dashboard_path
     def tree = { groups: @conference.groups, holder: @conference.holder }
 
     def turn_away(message)
