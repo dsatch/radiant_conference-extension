@@ -212,6 +212,10 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal ["Conference 2027", "Waikato"], css_select("#conference_settings option").map(&:text).reject(&:blank?)
     assert_select "#conference_settings textarea", 1
+    # Its Edit opens only this section (Dean, 26 Dec 2026).
+    get "/admin/reader_settings/edit", params: { section: "conference" }
+    assert_select "form.reader_settings fieldset", 1
+    assert_select "#conference_settings textarea", 1
     assert_no_match(/translation missing/i, response.body)
   end
 end
