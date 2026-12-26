@@ -175,10 +175,10 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     secretaries = group("Secretaries")
     settings("membership.secretary_group_id" => secretaries.id.to_s)
     [@rae, @bob].each { _1.groups << secretaries }
-    { @rae => "/conference_subscriptions/invite/", @bob => "/become-a-member" }.each do |secretary, path|
+    { @rae => "/conference_subscriptions/invite/", @bob => "/account/register" }.each do |secretary, path|
       sign_in secretary
-      get "/become-a-member"
-      post "/become-a-member", params: { reader: { forename: "Sam", surname: "Tane", email: "", password: "Pinewood7",
+      get "/account/register"
+      post "/account/register", params: { reader: { forename: "Sam", surname: "Tane", email: "", password: "Pinewood7",
                                                    password_confirmation: "Pinewood7", post_line1: "1 Road", post_city: "Napier", postcode: "4110" },
                                          session[:email_field] => "sam#{secretary.id}@example.nz" }
       assert_redirected_to path
