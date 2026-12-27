@@ -10,10 +10,10 @@ module RadiantConference
     def index
       readers = RegistrationLists.readers_in(@conference.registrants, @group, **tree)
       respond_to do |format|
-        format.html { @page = RegistrarPages.group(readers, @group, member_id: :membership_id.to_proc, **tree) }
-        format.csv { send_csv RegistrationExports.group_csv(readers, group: @group, holder: @conference.holder, now: Time.current.to_datetime) }
+        format.html { @page = RegistrarPages.group(readers, @group, member_id: :member_number.to_proc, **tree) }
+        format.csv { send_csv RegistrationExports.group_csv(readers, number_column: organisation.member_number_column, group: @group, holder: @conference.holder, now: Time.current.to_datetime) }
         format.xls do
-          send_xls RegistrationExports.group_xls(readers, group: @group, holder: @conference.holder, now: Time.current,
+          send_xls RegistrationExports.group_xls(readers, number_column: organisation.member_number_column, group: @group, holder: @conference.holder, now: Time.current,
                                                           count: RegistrationLists.count(readers, @group, **tree))
         end
       end
@@ -25,7 +25,7 @@ module RadiantConference
     end
 
     def edit
-      reader = RadiantReader::Reader.find_by!(membership_id: params[:membership_id])
+      reader = RadiantReader::Reader.find(params[:reader_id])
       @registration = @conference.registration_for(reader) || @conference.new_registration(reader)
     end
 

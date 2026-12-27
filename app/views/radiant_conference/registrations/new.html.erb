@@ -1,5 +1,5 @@
 <%= render "radiant_conference/registrations/parts", title: ct("form.heading") %>
-<% details = RadiantMembershipManager::MembershipPages.details(@registration.reader.attributes, organisation:) %>
+<% details = RadiantMembershipManager::MembershipPages.details(@registration.reader.attributes, member_id: @registration.reader.member_number, organisation:) %>
 <div class="details" style="float: right">
   <h3><%= ct "form.your_details" %></h3>
   <p>

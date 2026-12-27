@@ -21,6 +21,8 @@ module RadiantConference
   # - An online payment still shows its registration number ("online (5)"),
   #   but without changing the subscription's own payment method in
   #   memory, as the old code's concat did.
+  # - The member number's heading is number_column, from what the
+  #   organisation calls it, not "nzffa_membership_id" (27 December 2026).
   # Everything else is unchanged, and a test checks it against the old code.
   module RegistrationExports
     # The bits of ActiveSupport the old code used.
@@ -59,11 +61,11 @@ module RadiantConference
     end
 
     # ConferenceSubscriptionsController#index, format.xls.
-    def self.all_xls(readers, holder:, count:, now: Time.now)
+    def self.all_xls(readers, number_column: "member_id", holder:, count:, now: Time.now)
       rows = []
       columns = %w(nzffa_membership_id name email phone postal_address post_city payment_method date_paid levy notes do_not_publish_contact_details first_conference pickup_from_incoming_flight pickups_from_to_conference registered_for full_registration)
       rows[0] = ["All conference subscriptions (#{count}) - downloaded #{now.strftime("%Y-%m-%d")}"]
-      rows[1] = columns.map{|k| k.capitalize}
+      rows[1] = [number_column, *columns.drop(1)].map{|k| k.capitalize}
       next_row_index = 2
 
       readers.each_with_index do |reader, i|
@@ -119,9 +121,9 @@ module RadiantConference
     end
 
     # ConferenceSubscriptionsController#index, format.csv.
-    def self.all_csv(readers, holder:, count:, now: DateTime.now)
+    def self.all_csv(readers, number_column: "member_id", holder:, count:, now: DateTime.now)
       csv = []
-      csv << %w[nzffa_membership_id name email phone postal_address post_city paid_by date_paid levy notes do_not_publish_contact_details first_conference pickup_from_incoming_flight pickups_from_to_conference registered_for full_registration]
+      csv << [number_column, *%w[name email phone postal_address post_city paid_by date_paid levy notes do_not_publish_contact_details first_conference pickup_from_incoming_flight pickups_from_to_conference registered_for full_registration]]
       readers.each do |r|
         name = r.conference_subscription.member_name.blank? ? r.name : r.conference_subscription.member_name
         csv << [r.nzffa_membership_id, name, r.email, r.phone, r.postal_address_string, r.post_city, r.conference_subscription.try(:payment_method), r.conference_subscription.try(:paid_at).try(:strftime, "%b %d"), r.conference_subscription.try(:paid_amount), r.conference_subscription.try(:notes), r.conference_subscription.try(:do_not_publish_contact_details), r.conference_subscription.try(:first_conference), r.conference_subscription.try(:pickup_from_incoming_flight), r.conference_subscription.try(:pickups_from_to_conference), r.conference_subscription.try(:registered_for_groups).to_a.map{|g| g.name }.join(", "), r.groups.include?(holder) ? "Full" : "Partial"]
@@ -136,9 +138,9 @@ module RadiantConference
 
     # Conference::BranchAdminExtension#render_csv_of_readers_with_conference_hook.
     # The old file name used the action name, which was always "index".
-    def self.group_csv(readers, group:, holder:, now: DateTime.now, action_name: "index")
+    def self.group_csv(readers, number_column: "member_id", group:, holder:, now: DateTime.now, action_name: "index")
       csv = []
-      csv << %w[nzffa_membership_id name email phone postal_address post_city paid_by date_paid levy notes do_not_publish_contact_details first_conference pickup_from_incoming_flight pickups_from_to_conference registered_for full_registration]
+      csv << [number_column, *%w[name email phone postal_address post_city paid_by date_paid levy notes do_not_publish_contact_details first_conference pickup_from_incoming_flight pickups_from_to_conference registered_for full_registration]]
       readers.each do |r|
         next unless r.conference_subscription
         if r.conference_subscription.has_group?(group.id)
@@ -158,11 +160,11 @@ module RadiantConference
     end
 
     # Conference::BranchAdminExtension#render_xls_of_readers_with_conference_hook.
-    def self.group_xls(readers, group:, holder:, count:, now: Time.now)
+    def self.group_xls(readers, number_column: "member_id", group:, holder:, count:, now: Time.now)
       rows = []
       columns = %w(nzffa_membership_id name email phone postal_address post_city payment_method date_paid levy notes do_not_publish_contact_details first_conference pickup_from_incoming_flight pickups_from_to_conference registered_for full_registration)
       rows[0] = ["#{group.name} subscriptions (#{count}) downloaded #{now.strftime("%Y-%m-%d")}"]
-      rows[1] = columns.map{|k| k.capitalize}
+      rows[1] = [number_column, *columns.drop(1)].map{|k| k.capitalize}
       next_row_index = 2
       readers.each do |reader|
         if !reader.conference_subscription.couple? || reader.conference_subscription.group_ids.map(&:to_i).include?(group.id)

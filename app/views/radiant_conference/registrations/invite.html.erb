@@ -29,7 +29,7 @@
             <td><%= found.name %></td>
             <td><%= found.email %></td>
             <td><%= plain_name(found.registered_for) %></td>
-            <td><%= link_to ct("columns.edit"), edit_conference_member_path(@conference.id, found.member_id) if found.member_id %></td>
+            <td><%= link_to ct("columns.edit"), edit_conference_member_path(@conference.id, found.reader.id) %></td>
           </tr>
         <% end %>
       </tbody>

@@ -23,7 +23,7 @@
         <td><%= row.levy %></td>
         <td><%= row.notes %></td>
         <td>
-          <%= link_to ct("columns.edit"), edit_conference_member_path(group_id, row.member_id) if row.member_id %>
+          <%= link_to ct("columns.edit"), edit_conference_member_path(group_id, row.reader.id) %>
           <%= link_to ct("receipt"), receipt_conference_subscription_path(row.subscription) %>
           <% if row.delete %>
             <%= button_to ct("delete"), conference_subscription_path(row.subscription), method: :delete, form: { data: { conference_confirm: ct("confirm_delete") } } %>

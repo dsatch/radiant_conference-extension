@@ -10,7 +10,7 @@ module RadiantConference
     end
 
     # The downloads' name for the member number.
-    def nzffa_membership_id = membership_id
+    def nzffa_membership_id = member_number
     def name = super.presence || [forename, surname].compact_blank.join(" ")
 
     def postal_address_array = [post_line1, post_line2, "#{post_city} #{postcode}", post_province, post_country].select(&:present?)

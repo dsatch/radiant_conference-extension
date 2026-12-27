@@ -20,8 +20,8 @@ module RadiantConference
       registrants = RegistrarPages.registered(@conference.registrants, **tree)
       respond_to do |format|
         format.html { @page = RegistrarPages.all(registrants, member_id:, **tree) }
-        format.csv { send_csv RegistrationExports.all_csv(registrants, holder: @conference.holder, count: RegistrationExports.count(registrants), now: Time.current.to_datetime) }
-        format.xls { send_xls RegistrationExports.all_xls(registrants, holder: @conference.holder, count: RegistrationExports.count(registrants), now: Time.current) }
+        format.csv { send_csv RegistrationExports.all_csv(registrants, number_column: organisation.member_number_column, holder: @conference.holder, count: RegistrationExports.count(registrants), now: Time.current.to_datetime) }
+        format.xls { send_xls RegistrationExports.all_xls(registrants, number_column: organisation.member_number_column, holder: @conference.holder, count: RegistrationExports.count(registrants), now: Time.current) }
       end
     end
 
@@ -30,8 +30,8 @@ module RadiantConference
     def invite
       @search = RegistrarPages.search(%i[nzffa_id name email].to_h { [_1, scalar_param(_1)] })
       if @search.member_id
-        found = RadiantReader::Reader.find_by(membership_id: @search.member_id)
-        return redirect_to(edit_conference_member_path(@conference.id, found.membership_id), status: :see_other) if found
+        found = RadiantReader::Reader.find_by_member_number(@search.member_id)
+        return redirect_to(edit_conference_member_path(@conference.id, found.id), status: :see_other) if found
       end
       @found = RegistrarPages.found(@search.field && matching(@search), member_id:, **tree)
     end
@@ -74,7 +74,7 @@ module RadiantConference
       return turn_away(ct("no_receipt")) unless Receipt.available?(@registration)
 
       reader = Registrant.new(@registration.reader, @registration)
-      @receipt = Receipt.build(@registration, reader:, member_id: reader.membership_id, settings: Settings.receipt,
+      @receipt = Receipt.build(@registration, reader:, member_id: reader.member_number, settings: Settings.receipt,
                                               organisation:, name: helpers.method(:group_name), **tree)
       render layout: false
     end
@@ -108,7 +108,7 @@ module RadiantConference
     private
 
     def gateway = RadiantMembershipManager::OnlinePayments.gateway
-    def member_id = :membership_id.to_proc
+    def member_id = :member_number.to_proc
 
     def load_conference
       @conference = Conference.current

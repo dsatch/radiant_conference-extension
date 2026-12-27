@@ -21,7 +21,7 @@ RadiantConference::Engine.routes.draw do
     constraints ->(request) { RadiantConference::Conference.current&.group(request.path_parameters[:group_id]) } do
       get "/", to: "groups#index", as: :conference_group
       get "email", to: "groups#email", as: :conference_group_email
-      get "edit/:membership_id", to: "groups#edit", as: :edit_conference_member
+      get "edit/:reader_id", to: "groups#edit", as: :edit_conference_member
     end
   end
 end

@@ -127,10 +127,10 @@ class RegistrationExportsTest < Minitest::Test
     out = {}
     fixture = ExportFixtures.build
     readers = Exports.registered(fixture[:readers])
-    out["all_xls"] = Exports.all_xls(readers, holder: fixture[:holder], count: Exports.count(readers), now: NOW)
+    out["all_xls"] = Exports.all_xls(readers, number_column: "nzffa_membership_id", holder: fixture[:holder], count: Exports.count(readers), now: NOW)
     fixture = ExportFixtures.build
     readers = Exports.registered(fixture[:readers])
-    out["all_csv"] = Exports.all_csv(readers, holder: fixture[:holder], count: Exports.count(readers), now: DATETIME_NOW)
+    out["all_csv"] = Exports.all_csv(readers, number_column: "nzffa_membership_id", holder: fixture[:holder], count: Exports.count(readers), now: DATETIME_NOW)
     GROUPS.each do |gid|
       %w[csv xls].each do |format|
         fixture = ExportFixtures.build
@@ -138,9 +138,9 @@ class RegistrationExportsTest < Minitest::Test
         readers = Exports.registered(fixture[:readers].select { |r| r.groups.map(&:id).include?(gid) })
         out["group_#{gid}_#{format}"] =
           if format == "csv"
-            Exports.group_csv(readers, group:, holder: fixture[:holder], now: DATETIME_NOW)
+            Exports.group_csv(readers, number_column: "nzffa_membership_id", group:, holder: fixture[:holder], now: DATETIME_NOW)
           else
-            Exports.group_xls(readers, group:, holder: fixture[:holder], count: Exports.group_count(readers, group), now: NOW)
+            Exports.group_xls(readers, number_column: "nzffa_membership_id", group:, holder: fixture[:holder], count: Exports.group_count(readers, group), now: NOW)
           end
       end
     end
@@ -182,7 +182,7 @@ class RegistrationExportsTest < Minitest::Test
     readers = Exports.registered(fixture[:readers])
     assert_equal 5, readers.size, "a reader without a registration is left out"
     assert_equal 8, Exports.count(readers), "a couple counts as two"
-    xls = Exports.all_xls(readers, holder: fixture[:holder], count: 8, now: NOW)
+    xls = Exports.all_xls(readers, number_column: "nzffa_membership_id", holder: fixture[:holder], count: 8, now: NOW)
     assert_equal "All conference subscriptions (8)-2026-12-13.xls", xls[:filename]
     assert_equal ["All conference subscriptions (8) - downloaded 2026-12-13"], xls[:rows][0]
     assert_equal 2 + 8, xls[:rows].size, "a title, a heading and a row per person"
@@ -193,11 +193,11 @@ class RegistrationExportsTest < Minitest::Test
   def test_online_payments_show_the_registration_number_without_changing_it
     fixture = ExportFixtures.build
     readers = Exports.registered(fixture[:readers])
-    xls = Exports.all_xls(readers, holder: fixture[:holder], count: 8, now: NOW)
+    xls = Exports.all_xls(readers, number_column: "nzffa_membership_id", holder: fixture[:holder], count: 8, now: NOW)
     jo, sam = xls[:rows].select { |row| row[0] == 102 }
     assert_equal ["online (6)", "online (6)"], [jo[6], sam[6]]
     assert_equal "online", readers[1].conference_subscription.payment_method
-    csv = Exports.group_csv(readers, group: fixture[:groups][1], holder: fixture[:holder], now: DATETIME_NOW)
+    csv = Exports.group_csv(readers, number_column: "nzffa_membership_id", group: fixture[:groups][1], holder: fixture[:holder], now: DATETIME_NOW)
     jo, sam = csv[:rows].select { |row| row[0] == 102 }
     assert_equal ["online (6)", "online (6)"], [jo[6], sam[6]]
     assert_equal "online", readers[1].conference_subscription.payment_method
@@ -207,10 +207,10 @@ class RegistrationExportsTest < Minitest::Test
     fixture = ExportFixtures.build
     readers = Exports.registered(fixture[:readers].select { |r| r.groups.map(&:id).include?(2) })
     day1 = fixture[:groups][2]
-    xls = Exports.group_xls(readers, group: day1, holder: fixture[:holder], count: Exports.group_count(readers, day1), now: NOW)
+    xls = Exports.group_xls(readers, number_column: "nzffa_membership_id", group: day1, holder: fixture[:holder], count: Exports.group_count(readers, day1), now: NOW)
     kim = xls[:rows].find { |row| row[1] == "Kim Tait" }
     assert_equal ["", "Day 1, Mill tour"], [kim[8], kim[14]], "the partner's own days and options"
-    csv = Exports.group_csv(readers, group: day1, holder: fixture[:holder], now: DATETIME_NOW)
+    csv = Exports.group_csv(readers, number_column: "nzffa_membership_id", group: day1, holder: fixture[:holder], now: DATETIME_NOW)
     bo, kim = csv[:rows].select { |row| row[0] == 103 }
     assert_equal [[240, "Day 1"], ["", "Day 1, Mill tour"]], [[bo[8], bo[14]], [kim[8], kim[14]]], "the amount once, on the member's row"
   end
@@ -218,14 +218,14 @@ class RegistrationExportsTest < Minitest::Test
   def test_csv_amounts_add_up
     fixture = ExportFixtures.build
     readers = Exports.registered(fixture[:readers])
-    csv = Exports.all_csv(readers, holder: fixture[:holder], count: 8, now: DATETIME_NOW)
+    csv = Exports.all_csv(readers, number_column: "nzffa_membership_id", holder: fixture[:holder], count: 8, now: DATETIME_NOW)
     paid = readers.sum { |r| r.conference_subscription.paid_amount.to_i }
     assert_equal paid, csv[:rows].drop(1).sum { |row| row[8].to_i }
   end
 
   def test_group_csv_file_name
     fixture = ExportFixtures.build
-    csv = Exports.group_csv([], group: fixture[:groups][2], holder: fixture[:holder], now: DATETIME_NOW)
+    csv = Exports.group_csv([], number_column: "nzffa_membership_id", group: fixture[:groups][2], holder: fixture[:holder], now: DATETIME_NOW)
     assert_equal "Day 1_index_2026-12-13T10:00:00+13:00.csv", csv[:filename]
   end
 end

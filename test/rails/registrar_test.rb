@@ -5,6 +5,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
   include ConferenceSite
 
   setup do
+    settings("membership.own_member_numbers?" => "true")
     @ann.update_columns(membership_id: 1001)
     @bob = person("Bob", "Lee", membership_id: 1002)
     @una = person("Una", "Hill", email: "1003@trees.example.com", membership_id: 1003)
@@ -27,7 +28,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/account"
     delete at(registration)
     assert Registration.exists?(registration.id)
-    ["", ".csv", ".xls", "/email", "/edit/1001"].each do |page|
+    ["", ".csv", ".xls", "/email", "/edit/#{@ann.id}"].each do |page|
       get "/group_admin/#{@conference.id}#{page}"
       assert_match(/must be specified as a conference registrar/, response.body, page)
       assert_equal "text/html", response.media_type
@@ -55,7 +56,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", 2
     assert_select "th", "Tree number"
     assert_select "tbody tr:first-child a[href='/group_admin/#{@trip.id}']", "Field trip"
-    assert_select "a[href='/group_admin/#{@conference.id}/edit/1001']"
+    assert_select "a[href='/group_admin/#{@conference.id}/edit/#{@ann.id}']"
     get "/group_admin/#{@trip.id}"
     assert_select "h2", "Field trip Registrants (1)"
     get "/group_admin/#{@talks.id}"
@@ -70,11 +71,26 @@ class RegistrarTest < ActionDispatch::IntegrationTest
       assert_match name, response.headers["Content-Disposition"]
       row = CSV.parse(response.body, headers: true).first
       assert_equal ["1001", "Ann Smith", "1 Tree Road\nRotorua 3010", "Friday, Field trip, Saturday", "Full"],
-                   row.values_at("nzffa_membership_id", "name", "postal_address", "registered_for", "full_registration")
+                   row.values_at("tree_number", "name", "postal_address", "registered_for", "full_registration")
       get "#{path}.xls"
       sheet = Spreadsheet.open(StringIO.new(response.body)).worksheet(0)
       assert_equal ["Ann Smith", 160], [sheet.row(2)[1], sheet.row(2)[8]]
     end
+  end
+
+  test "where members go by their reader id, that's the number shown and searched for" do
+    settings("membership.own_member_numbers?" => "false")
+    registered(@ann, groups: [@conference, @friday])
+    sign_in @rae
+    get "/conference_subscriptions"
+    assert_select "tbody td", @ann.id.to_s
+    assert_select "tbody td", { text: "1001", count: 0 }
+    get "/conference_subscriptions.csv"
+    assert_equal @ann.id.to_s, CSV.parse(response.body, headers: true).first["tree_number"]
+    post "/conference_subscriptions/invite", params: { nzffa_id: @bob.id.to_s }
+    assert_redirected_to "/group_admin/#{@conference.id}/edit/#{@bob.id}"
+    post "/conference_subscriptions/invite", params: { nzffa_id: "1001" }
+    assert_response :ok
   end
 
   test "the email list leaves out placeholder addresses" do
@@ -90,7 +106,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     registered(@ann)
     sign_in @rae
     post "/conference_subscriptions/invite", params: { nzffa_id: "1001" }
-    assert_redirected_to "/group_admin/#{@conference.id}/edit/1001"
+    assert_redirected_to "/group_admin/#{@conference.id}/edit/#{@ann.id}"
     post "/conference_subscriptions/invite", params: { name: "smi" }
     assert_equal ["1001", "Ann Smith", "ann@example.nz", "Friday, Field trip", "Edit"], css_select("tbody td").map { _1.text.strip }
     post "/conference_subscriptions/invite", params: { email: "bob@" }
@@ -103,7 +119,7 @@ class RegistrarTest < ActionDispatch::IntegrationTest
 
   test "registering someone, with their payment and details" do
     sign_in @rae
-    get "/group_admin/#{@conference.id}/edit/1001"
+    get "/group_admin/#{@conference.id}/edit/#{@ann.id}"
     assert_response :success
     assert_select "input[name='conference_subscription[reader_attributes][surname]'][value=Smith]"
     assert_select "input[name*=email]", 0
