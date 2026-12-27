@@ -15,13 +15,31 @@ module RadiantConference
     # Ahead of the membership manager's, as the group admin pages of a
     # conference's groups are the conference's own (config/routes.rb).
     initializer "radiant_conference.routes", before: "radiant_membership_manager.routes" do |app|
-      app.routes.prepend { mount RadiantConference::Engine, at: "/", as: :radiant_conference }
+      app.routes.prepend do
+        RadiantConference::AdminRoutes.draw(self)
+        mount RadiantConference::Engine, at: "/", as: :radiant_conference
+      end
     end
+
+    # The guided setup's script.
+    initializer "radiant_conference.assets" do |app|
+      app.config.assets.paths << root.join("app/javascript")
+    end
+
+    initializer "radiant_conference.importmap", before: "importmap" do |app|
+      app.config.importmap.paths << root.join("config/importmap.rb")
+      app.config.importmap.cache_sweepers << root.join("app/javascript")
+    end
+
+    # Readers → Conference: opening registration, and the guided setup
+    # (Dean, 28 December 2026).
+    nav("Readers") { |tab| tab.add_item "Conference", "/admin/readers/conference", before: "Settings" }
 
     # Where the conference reaches into other extensions' classes, all
     # listed here: its status is on the member's account page, its prices
     # on a group's edit page and its settings on the reader's; and a
     # secretary who is a registrar goes on to register a new reader for it.
+    # Page gains the conference's tags (PageTags).
     REGIONS = [
       [:account, :dashboard, :main, "radiant_conference/registrations/status", {}],
       [:group, :edit, :form, "radiant_conference/admin/groups/prices", { after: "edit_group" }],
@@ -32,6 +50,7 @@ module RadiantConference
     config.to_prepare do
       Settings.register
       Engine.add_regions
+      ::Page.include(PageTags) unless ::Page < PageTags
       RadiantReader::Admin::ReaderConfigurationController.helper(SettingsHelper)
       RadiantReader::AccountsController.helper(ConferenceHelper)
       RadiantMembershipManager.next_for_secretary = ->(secretary) { Conference.current&.invite_path(secretary) }

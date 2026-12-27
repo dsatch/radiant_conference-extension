@@ -3,7 +3,7 @@ module RadiantConference
   # reader's layout, and all need a signed-in reader.
   class ApplicationController < RadiantReader::ApplicationController
     helper ConferenceHelper, RadiantMembershipManager::MembershipHelper, RadiantMembershipManager::ReaderLinksHelper
-    helper_method :registrar?, :organisation
+    helper_method :registrar?, :organisation, :rate
 
     before_action :require_reader
     before_action :expires_now
@@ -12,6 +12,10 @@ module RadiantConference
 
     def organisation = RadiantMembershipManager.organisation
     def registrar? = !!@conference&.registrar?(current_reader)
+    # The prices for whoever the registration is for.
+    def rate = @rate ||= Settings.rate(@registration)
+    # Registrars can register people whether or not it's open.
+    def open_to_me? = Settings.registration_open? || registrar?
     def ct(key, **values) = t("conference_extension.#{key}", **values)
     def details_path = radiant_reader.reader_dashboard_path
     def tree = { groups: @conference.groups, holder: @conference.holder }

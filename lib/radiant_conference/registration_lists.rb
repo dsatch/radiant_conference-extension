@@ -57,9 +57,14 @@ module RadiantConference
       member = S.day_option_groups(subscription, groups:, holder:)
       partner = S.couple?(subscription) ? S.partner_day_option_groups(subscription, groups:) : []
       heads.map do |head|
-        Choice.new(group: head, member_options: member.select { |g| S.parent_id(g) == head.id },
-                   partner_options: partner.select { |g| S.parent_id(g) == head.id })
+        Choice.new(group: head, member_options: options_of(head, member, subscription.group_ids, groups),
+                   partner_options: options_of(head, partner, subscription.partner_group_ids, groups))
       end
     end
+
+    def self.options_of(head, chosen, ids, groups)
+      Extras.after_options(chosen.select { S.parent_id(_1) == head.id }, ids, groups:)
+    end
+    private_class_method :options_of
   end
 end

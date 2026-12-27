@@ -68,9 +68,11 @@ module RadiantConference
     # none): works out the levy and the chosen options from `params`,
     # marks it paid if a paid amount was entered or a registrar chose
     # "no-charge", and joins the groups if it's paid. A blank paid amount
-    # counts as none; the old code stopped with an error.
-    def self.save(subscription, params, groups:, creating:, current_reader_id:, registrar:, now: Time.now)
+    # counts as none; the old code stopped with an error. extras: what
+    # each ticked below their options (Extras).
+    def self.save(subscription, params, groups:, creating:, current_reader_id:, registrar:, now: Time.now, extras: nil)
       CalculatesConferenceLevy.update_subscription_levy_and_group_ids_from_params(subscription, params, groups:)
+      Extras.add(subscription, **extras, groups:) if extras
       if !RegistrationStatus.paid?(subscription) &&
          (subscription.paid_amount.to_i > 0 || (subscription.payment_method == 'no-charge' && registrar))
         subscription.paid_at = now

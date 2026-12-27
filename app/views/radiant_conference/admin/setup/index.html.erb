@@ -1,0 +1,52 @@
+<% include_stylesheet "admin/setup_guide" %>
+<% include_stylesheet "admin/conference_guide" %>
+<% body_classes.delete("reversed") %>
+<% open = registration_open? %>
+<div id="setup_page">
+  <h1><%= gt "setup.heading" %></h1>
+  <% if @conference %>
+    <section id="current_conference">
+      <h2><%= @conference.name %></h2>
+      <p id="registration_state"><strong><%= gt(open ? "setup.is_open" : "setup.is_closed") %></strong>
+        <% unless open %><%= gt "setup.closed_note" %><% end %></p>
+      <% if (suggestions = @checks.suggestions).any? %>
+        <p><%= gt "setup.look_at" %></p>
+        <ul id="conference_suggestions">
+          <% suggestions.each do |what, page| %>
+            <li><%= gt "setup.suggestions.#{what}" %> <% if page %><%= link_to gt("setup.edit_page"), edit_admin_page_path(page) %><% end %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if @conference.homepage.respond_to?(:assets) %><p class="note"><%= gt "setup.pdf" %></p><% end %>
+      <div class="go">
+        <% if open %><%= button_to gt("setup.close"), admin_conference_close_path %>
+        <% else %><%= button_to gt("setup.open"), admin_conference_open_path, class: "main" %><% end %>
+        <% unless @guide.started? %><%= button_to gt("setup.change"), admin_conference_guide_start_path, params: { mode: "change" } %><% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section id="conference_guide">
+    <h2><%= gt "heading" %></h2>
+    <% if @guide.started? %>
+      <p id="guide_waiting"><%= gt(@guide.change? ? "setup.waiting_change" : "setup.waiting_new", name: @guide["name"].presence || gt("setup.unnamed")) %></p>
+      <div class="go"><%= button_to gt("setup.carry_on"), admin_conference_guide_path, method: :get, class: "main" %>
+        <%= button_to gt("setup.forget"), admin_conference_guide_forget_path, form: { data: { turbo_confirm: gt("setup.forget_confirm") } } %></div>
+    <% else %>
+      <p><%= gt "about_guide" %></p>
+      <% if @conference %><p><%= gt "setup.replaces", name: @conference.name %></p><% end %>
+      <div class="go"><%= button_to gt("setup.new"), admin_conference_guide_start_path, params: { mode: "new" }, class: ("main" unless @conference) %></div>
+      <% past = RadiantConference::Guide.past %>
+      <% if past.any? %>
+        <%= form_tag admin_conference_guide_start_path, id: "copy_conference" do %>
+          <%= hidden_field_tag :mode, "copy", id: nil %>
+          <div class="field"><%= label_tag "copy_from", gt("setup.copy_label") %>
+            <%= select_tag "from", options_for_select(past.map { [_1.name, _1.id] }), id: "copy_from" %></div>
+          <p class="note"><%= gt "setup.copy_note" %></p>
+          <p class="go"><button type="submit"><%= gt "setup.copy" %></button></p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+  <p><%= link_to gt("setup.settings"), edit_admin_reader_settings_path(section: "conference") %></p>
+</div>

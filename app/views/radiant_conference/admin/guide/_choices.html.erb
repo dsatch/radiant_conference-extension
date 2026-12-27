@@ -1,0 +1,21 @@
+<% if @guide.days.empty? %><p><%= gt "choices.no_days" %></p><% end %>
+<% @guide.days.each_with_index do |day, i| %>
+  <% there = day["options"].any? { _1["id"] } %>
+  <fieldset class="group_card day_card">
+    <legend><%= day["name"] %></legend>
+    <%= hidden_field_tag "days[#{i}][key]", day["key"], id: nil %>
+    <% if there %><p class="note"><%= gt "choices.kind.#{day["kind"]}.there" %></p>
+    <% else %><%= cg_choices "kind", RadiantConference::Guide::KINDS, gt("choices.question", day: day["name"]), now: day["kind"], field: "days[#{i}][kind]", id: "days_#{i}_kind", hide_legend: true %><% end %>
+    <div class="when_choices">
+      <% day["options"].each_with_index do |option, j| %>
+        <div class="field"><%= label_tag "days_#{i}_options_#{j}", gt("choices.choice", number: j + 1) %>
+          <%= text_field_tag "days[#{i}][options][#{j}][name]", option["name"], id: "days_#{i}_options_#{j}", maxlength: 200 %></div>
+      <% end %>
+      <div class="field"><%= label_tag "days_#{i}_more", gt(day["options"].any? ? "choices.more" : "choices.list") %>
+        <%= text_area_tag "days[#{i}][more]", nil, id: "days_#{i}_more", rows: 3 %></div>
+    </div>
+    <% unless there %>
+      <p class="when_not_any"><label><%= check_box_tag "days[#{i}][optout]", "yes", day["optout"] == "yes", id: "days_#{i}_optout" %> <%= gt "choices.optout" %></label></p>
+    <% end %>
+  </fieldset>
+<% end %>

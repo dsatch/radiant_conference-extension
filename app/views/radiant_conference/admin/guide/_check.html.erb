@@ -1,0 +1,40 @@
+<% part = lambda do |question, lines| %>
+  <% next if lines.compact.empty? %>
+  <% title = gt("parts.#{question}") %>
+  <div class="part" id="guide_check_<%= question %>">
+    <h2><%= title %> <button type="submit" name="go" value="<%= question %>" aria-label="<%= gt "check.change_what", what: title %>"><%= gt "check.change" %></button></h2>
+    <ul><% lines.compact.each do |line| %><li><%= line %></li><% end %></ul>
+  </div>
+<% end %>
+<% guide = @guide %>
+<% if guide.change? && guide.registered.positive? && !guide.nothing_to_do? %>
+  <p id="guide_registered" class="problems"><%= gt "check.registered", count: guide.registered %></p>
+<% elsif !guide.change? && (now = RadiantConference::Conference.current) %>
+  <p id="guide_replaces"><%= gt "check.replaces", name: now.name %></p>
+<% end %>
+<% if guide.change? %>
+  <% part["about", guide.fields.except(RadiantConference::GuideWork::REGISTRARS).map { |name, value| "#{gt("fields.#{name.delete_prefix("conference_")}.label")}: #{value.presence || gt("check.blank")}" }] %>
+  <% part["days", [*guide.new_days.map { gt("check.new", what: cg_new(_1, day: true)) }, (gt("check.reordered") if guide.reordered?)]] %>
+  <% part["choices", guide.new_options.map { |day, row| gt("check.new_in", what: cg_new(row), day: day["name"]) } + guide.new_days.flat_map { |day| guide.names_below(day).map { |row| gt("check.new_in", what: cg_new(row), day: day["name"]) } }] %>
+  <% part["prices", guide.changes.map { cg_change(*_1) }] %>
+<% else %>
+  <% dates = %w[starts ends].map { guide[_1].presence }.compact.map { l(Date.iso8601(_1), format: "%-d %B %Y") } %>
+  <% part["about", [guide["name"], dates.join(" – ").presence, guide["venue"].presence]] %>
+  <% part["days", guide.days.map { cg_new(_1, day: true) }] %>
+  <% part["choices", guide.days.flat_map { |day| guide.names_below(day).map { |row| gt("check.in", what: cg_new(row), day: day["name"]) } }] %>
+  <% prices = guide.price_fields.map { |field| "#{gt("prices.#{field}")}: #{cg_dollars(guide["full"][field])}" if guide["full"][field].present? } if guide.full? %>
+  <% part["prices", [*prices, ("#{gt("prices.fee_title")}: #{cg_dollars(guide["fee"])}" if guide.by_day? && guide["fee"].present?)]] %>
+<% end %>
+<% booking = [RadiantConference::Settings::BY_DAY, RadiantConference::Settings::EARLY_UNTIL, RadiantConference::Settings::NON_MEMBERS] %>
+<% settings = guide.settings %>
+<% part["booking", settings.slice(*booking).map { cg_setting(*_1) }] %>
+<% if guide.fields.key?(RadiantConference::GuideWork::REGISTRARS) %>
+  <% part["registrars", guide.registrars.map(&:first).presence || [gt("check.no_registrars")]] %>
+<% end %>
+<% part["form", settings.except(*booking).map { cg_setting(*_1) }] %>
+<% pages = guide.new_pages.map { |kind, title| gt("check.pages.#{kind}", title:) } %>
+<% pages.unshift(gt("check.pages.use", path: guide["path"])) if guide["home"] == "use" %>
+<% pages << gt(guide["publish"] == "yes" ? "check.published" : "check.drafts") if guide.new_pages.any? %>
+<% part["pages", pages] %>
+<% unless guide.change? %><p class="note"><%= gt "check.closed" %></p><% end %>
+<% if guide["home"] == "use" %><p class="note"><%= gt "check.use_tags" %></p><% end %>

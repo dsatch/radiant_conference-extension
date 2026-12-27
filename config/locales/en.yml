@@ -3,6 +3,10 @@ en:
   config:
     conference:
       root_group_id: "conference group"
+      registration_open?: "registration is open"
+      book_by_day?: "people can book single days"
+      early_bird_until: "early-bird prices until (blank for none)"
+      non_member_prices?: "different prices for non-members"
       ask_flight_info_for_pickup: "ask for arrival time and flight"
       receipt_title: "receipt title"
       receipt_total_label: "receipt total label"
@@ -31,6 +35,7 @@ en:
     deleted: The conference registration was deleted
     not_saved: "It wasn't saved, because:"
     locked: "Your registration has been paid. To change it, please contact the registrar."
+    closed: "Registration for the conference isn't open. Please contact the registrar."
     no_receipt: "There's no receipt yet, as the registration hasn't been paid."
     nothing_to_pay: "Your registration is saved, and there's nothing to pay online. The registrar will confirm it."
     no_online_payment: "Your registration is saved, but this site isn't taking online payments at the moment. Please contact the registrar to pay."
@@ -42,6 +47,13 @@ en:
     bad_date: The date paid isn't a date.
     prices:
       conference_price: Conference price
+      bad_date: "isn't a date, such as 2027-03-01"
+      early_bird_price: Early-bird price
+      early_bird_price_note: "Until the date in the conference settings. Leave blank if it's the same."
+      non_member_price: Price for non-members
+      non_member_price_note: "Leave blank if it's the same."
+      non_member_early_bird_price: Early-bird price for non-members
+      non_member_early_bird_price_note: "Leave blank if it's the same as their usual price."
       day_registration_fee: Day registration fee
       day_registration_fee_note: "Use this if there is a fee for when day options are selected (as opposed to 'full conference'). Leave blank to not use this."
       extra_levy: Extra levy
@@ -88,6 +100,9 @@ en:
       member_option: "%{name}, your choice"
       partner_option: "%{name}, your partner's choice"
       total: "TOTAL:"
+      with_full: "%{amount} with the full conference"
+      early_bird: "These are early-bird prices, for registering by %{date}."
+      non_member: "These are the prices for non-members."
       notes: Please enter any special dietary requirements, and next of kin
       registrar_notes: Please enter any special dietary requirements, conference residence and next of kin
       do_not_publish: Please tick here if you DO NOT want your contact details printed in the conference proceedings
@@ -115,5 +130,310 @@ en:
       receipt: See your receipt and what you're registered for
       not_registered: You are not registered for our annual conference.
       register: Register online
+      closed_unpaid: "Registration for the conference has closed, and yours hasn't been paid."
+      pay: Pay online
       or_download: or alternatively download a
       form: registration form you can post with your payment
+    guide:
+      heading: Guided setup
+      about_guide: "It asks about the conference a step at a time, then makes its groups and pages for you. Nothing is made until you've checked the list at the end, and your answers are kept if you stop."
+      parts_label: Steps
+      next: Next
+      back: Back
+      progress: "Step %{number} of %{count}"
+      kept: "Your answers are kept if you leave."
+      leave: Back to the conference page
+      made: "The conference is ready. Its registration is closed until you open it here."
+      changed: "Your changes are saved."
+      stale: "Those answers were for a conference that isn't the current one any more, so they've been cleared."
+      setup:
+        heading: Conference
+        is_open: Registration is open.
+        is_closed: Registration is closed.
+        closed_note: "Registrars can still register people, and anyone who's registered can still pay."
+        look_at: "Worth a look:"
+        edit_page: Edit the page
+        pdf: "To offer a form people can print and post, attach a PDF to the conference's page."
+        open: Open registration
+        close: Close registration
+        opened: Registration is open.
+        closed: Registration is closed.
+        change: Change this conference
+        waiting_new: "You've started setting up %{name}."
+        waiting_change: "You've started changing %{name}."
+        unnamed: a conference
+        carry_on: Carry on
+        forget: Discard my answers
+        forget_confirm: "Discard your answers? This can't be undone. The conference itself stays as it is."
+        new: Set up a new conference
+        replaces: "A new one takes the place of %{name} on the site. The groups and registrations for %{name} are kept."
+        copy_label: Or start from
+        copy_note: "Copies its days, choices, prices and registrars for you to change. The old ones stay as they are."
+        copy: Start from this one
+        settings: Conference settings
+        suggestions:
+          no_page: "The conference's group has no home page, so there's nowhere to name its registrars."
+          draft: "The conference's page isn't published."
+          no_registrars: "There are no registrars."
+          no_payments: "The website can't take online payments yet, so people will be asked to contact the registrar to pay."
+          early_bird_over: "The early-bird date has passed."
+      parts:
+        about: The conference
+        days: Days and events
+        choices: Choices
+        booking: Booking
+        prices: Prices
+        registrars: Registrars
+        form: Form and receipt
+        pages: Pages
+        check: Check
+      titles:
+        about: What's the conference?
+        days: What days or events can people come to?
+        choices: Is there anything to choose between?
+        booking: How can people book?
+        prices: What does it cost?
+        registrars: Who are the registrars?
+        form: What should the form and receipt have?
+        pages: What pages would you like?
+        check: Check the list
+      help:
+        days: "There's one for each date to begin with. Change them as you need: a day can have more than one event, such as a dinner. Leave a name blank to skip it."
+        choices: "For example, field trips that run at the same time."
+        prices: "Whole dollars, for each person. A couple pays twice. Leave a box blank if there's no charge."
+        registrars: "They can register other people, record payments and see who's coming. Start typing a name or email address and choose from the list. They need an account on the website."
+        check: "Nothing has been made or changed yet."
+        check_nothing: "Your answers are the same as the conference is now, so there's nothing to save."
+      fields:
+        name:
+          label: Name
+          note: "Include the year, such as Conference 2027."
+        starts:
+          label: First day
+        ends:
+          label: Last day
+        venue:
+          label: Venue
+        description:
+          label: Description
+          note: "A sentence or two for the conference's page and the registration form."
+        early_until:
+          label: Last day for early-bird prices
+        receipt_name:
+          label: Name on the receipt
+        receipt_postal_address:
+          label: Postal address
+        receipt_tax_number:
+          label: Tax number
+        path:
+          label: The page's address
+          note: "Type part of its title and choose it."
+      days:
+        name: Name
+        description: Description
+        new: Another day or event
+        add: Add a day or event
+        up: Move up
+        down: Move down
+        remove: Remove
+      choices:
+        question: "On %{day}"
+        no_days: "There are no days or events, so there's nothing to choose."
+        choice: "Choice %{number}"
+        list: "The choices, one to a line"
+        more: "More choices, one to a line"
+        optout: "People can say they're not coming to this"
+        attending: "Attending %{day}"
+        not_attending: "Not attending %{day}"
+        kind:
+          none:
+            label: Everyone does the same
+          one:
+            label: People choose one
+            there: "People choose one of these."
+          any:
+            label: People choose any number
+            note: "They're asked whether they're attending first."
+            there: "People choose any number of these, if they're attending."
+        booking:
+          question: "People can book"
+          both:
+            label: The full conference, or single days
+          full:
+            label: The full conference only
+          days:
+            label: Single days only
+            note: "There's no special price for coming to everything."
+        early_bird:
+          question: Is there an early-bird price?
+          "yes":
+            label: "Yes"
+            note: "It goes to anyone who registers by the date you choose, even if they pay later."
+          "no":
+            label: "No"
+        non_members:
+          question: Do non-members pay a different price?
+          "yes":
+            label: "Yes"
+            note: "A member's partner pays the member's price."
+          "no":
+            label: "No"
+        included:
+          "yes": Covers it
+          "no": Doesn't cover it
+          part: Covers part of it
+        flight:
+          question: Ask when people arrive, to pick them up?
+          "yes":
+            label: "Yes"
+            note: "The form asks for an arrival time and flight."
+          "no":
+            label: "No"
+        own_receipt:
+          question: Is the conference run under another name or tax number?
+          "yes":
+            label: "Yes"
+            note: "Such as a branch's. Leave a box blank to use the organisation's own."
+          "no":
+            label: "No"
+        home:
+          question: The conference's page
+          make:
+            label: Make it for me
+            note: "With the dates, programme and prices, which follow any changes you make to them."
+          use:
+            label: Use a page I have
+        registrar_page:
+          question: Make a page of links for the registrars?
+          "yes":
+            label: "Yes"
+            note: "For finding a member to register, and seeing who's coming to what. The links only work for registrars."
+          "no":
+            label: "No"
+        day_pages:
+          question: "Make a page for each day or event?"
+          "yes":
+            label: "Yes"
+            note: "Only people whose registration for it is paid can open it. It's useful for joining instructions."
+          "no":
+            label: "No"
+        publish:
+          question: Publish the new pages straight away?
+          "yes":
+            label: "Yes"
+          "no":
+            label: "No, make them drafts"
+            note: "Finish and publish them under Content."
+      prices:
+        full: Full conference
+        price: Price
+        members: Members
+        early: Early-bird
+        outside: Non-members
+        outside_early: "Non-members, early"
+        fee: Fee for each person
+        fee_title: Booking by the day
+        fee_note: "Charged once to each person who books single days, as well as the days' own prices."
+        included: The full conference price
+        part: They still pay
+        blank_note: "Leave a special price blank if it's the same as the usual one."
+        options_note: "What's typed for a choice is added to its day's price."
+        levied: "What people still pay for this day is charged once for a couple, and to people who aren't attending, because it's set on the day itself."
+        extra_note: "The full conference price covers any day that everyone comes to. To charge more for something such as a dinner, go back to Choices and let people say they're not coming to it."
+        options_full_note: "What's typed for a choice is added to the full conference price."
+      samples:
+        price: What people would pay
+        members: Members
+        early: Early-bird
+        outside: Non-members
+        outside_early: "Non-members, early-bird"
+        one: "One person, everything"
+        couple: "A couple, everything"
+        day: "One person, %{day} only"
+        note: "Before any choices that cost extra."
+      registrars:
+        label: Registrar
+        add: Add another
+      problems:
+        choose: Choose one of these.
+        name: Type the conference's name.
+        name_taken: "There's already a group called %{name}. Give the conference another name."
+        dates: "Give the first day as a date, and the last day too if there's more than one."
+        dates_order: "The last day must be after the first, and within a month of it."
+        day_names: "Each day or event needs a name."
+        twice: "%{name} is there twice."
+        choices: "%{day}: list the choices."
+        choices_none: "%{day}: you've listed choices, so choose how people pick them."
+        choice_names: "%{day}: each choice needs a name."
+        no_days: "People can't book single days, as there aren't any. Add some, or choose the full conference only."
+        early_until: Give the last day for early-bird prices.
+        no_members_group: "The website doesn't know who's a member yet. Choose the members group in the Readers settings first, or choose No here."
+        full_price: "Type a price for the full conference, or 0 if it's free."
+        part: "%{name}: type what people with the full conference still pay."
+        whole_dollars: "Prices must be whole dollars, such as 120."
+        reader: "%{name} isn't someone with an account here, or more than one person has that name. Choose them from the list, or type their email address."
+        no_page: "There's no page at %{path}"
+        page_there: "There's already a page at %{path}. Use that page, or change the conference's name."
+        no_root: "The site has no home page yet. Make one under Content first."
+      check:
+        create: Go ahead
+        save: Save the changes
+        change: Change
+        change_what: "Change %{what}"
+        no_price: free
+        blank: nothing
+        new: "New: %{what}"
+        new_in: "New: %{what} (%{day})"
+        in: "%{what} (%{day})"
+        reordered: The days are in a new order.
+        was: "%{what} %{new} (now %{now})"
+        part: "%{amount} on top of the full conference"
+        included_yes: covered by the full conference
+        included_no: on top of the full conference
+        replaces: "This takes the place of %{name} on the site. The registrars' lists will show the new conference. The groups and registrations for %{name} are kept."
+        registered:
+          one: "One person has registered already. What they've been asked to pay doesn't change unless their registration is saved again."
+          other: "%{count} people have registered already. What they've been asked to pay doesn't change unless their registration is saved again."
+        no_registrars: There are no registrars.
+        closed: "Registration stays closed until you open it from the conference page."
+        use_tags: "Your own page stays as it is. The conference's tags, listed under Available Tags, can add its programme and prices."
+        drafts: The new pages will be drafts.
+        published: The new pages will be published.
+        pages:
+          home: "%{title}: the conference's page"
+          registrar: "%{title}: links for the registrars"
+          day: "%{title}: for people registered for it"
+          use: "The conference's page: %{path}"
+        columns:
+          name: name
+          description: description
+          conference_price: price
+          early_bird_price: early-bird price
+          non_member_price: price for non-members
+          non_member_early_bird_price: non-members' early-bird price
+          day_registration_fee: fee for booking by the day
+          extra_levy: "added to the full conference price"
+      pages:
+        register: Register for the conference
+        not_open: "Registration isn't open."
+        programme: Programme
+        prices: Prices
+        when: When
+        where: Where
+        dates: "%{from} to %{to}"
+        registrar_title: Conference registrar
+        registrar_words: "These pages are for the conference's registrars."
+        day_words: "This page is for people registered for %{name}."
+        all: All registrations
+        each: "Who's coming to what"
+        price: Price
+        members: Members
+        early: "Early-bird, until %{date}"
+        members_early: "Members, until %{date}"
+        outside: Non-members
+        outside_early: "Non-members, until %{date}"
+        full: Full conference
+        by_day_fee: "Fee for booking by the day"
+        covered: "%{name} (included in the full conference)"
+        partly: "%{name} (%{amount} with the full conference)"
+        on_top: "%{name}, added to the full conference"

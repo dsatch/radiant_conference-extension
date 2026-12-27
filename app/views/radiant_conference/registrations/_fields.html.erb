@@ -12,6 +12,7 @@
   <%= f.text_field :partner_name, placeholder: ct("form.partner_name"), "aria-label": ct("form.partner_name"), maxlength: 255, size: 30 %>
 </p>
 <p class="partner"><%= ct "form.option_columns" %></p>
+<% rate_notes(rate).each do |note| %><p class="rate_note"><%= note %></p><% end %>
 <ul id="conference_options" style="max-width: 500px; padding-left: 15px; list-style: none">
   <%= render "radiant_conference/registrations/group_node", group: @conference.holder, level: 0 %>
   <li class="total" style="text-align: right" hidden><%= ct "form.total" %> <span class="total"></span></li>

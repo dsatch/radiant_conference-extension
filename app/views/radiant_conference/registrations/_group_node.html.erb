@@ -1,6 +1,8 @@
 <%# A group in the registration form: the conference, a day, a day's
     option, or anything below one, with its price. %>
-<li id="group_<%= group.id %>" data-level="<%= level %>" data-price="<%= group.conference_price.to_i %>"
+<% amount = rate.price(group) %>
+<% by_day = RadiantConference::Settings.book_by_day? %>
+<li id="group_<%= group.id %>" data-level="<%= level %>" data-price="<%= amount.to_i %>"
     data-extra-levy="<%= group.extra_levy.to_i %>" data-day-fee="<%= group.day_registration_fee.to_i %>">
   <% if level == 2 %>
     <% day = group.parent_id %>
@@ -9,11 +11,25 @@
     <%= radio_button_tag "conference_day_#{day}_partner_option", group.id, @registration.partner_chose?(group.id), class: "partner",
                          "aria-label": ct("form.partner_option", name: group_name(group)) %>
     <%= label_tag "conference_day_#{day}_option_#{group.id}" do %><strong><%= group_name(group) %></strong><% end %>
-  <% else %>
+  <% elsif level > 2 %>
+    <%= check_box_tag "conference_subscription[group_ids][]", group.id, @registration.has_group?(group.id), id: "group_ids_#{group.id}", class: "member",
+                      "aria-label": ct("form.member_option", name: group_name(group)) %>
+    <%= check_box_tag "conference_partner_extras[]", group.id, @registration.partner_chose?(group.id), id: "partner_extras_#{group.id}", class: "partner",
+                      "aria-label": ct("form.partner_option", name: group_name(group)) %>
+    <%= label_tag "group_ids_#{group.id}" do %><strong><%= group_name(group) %></strong><% end %>
+  <% elsif by_day %>
     <%= check_box_tag "conference_subscription[group_ids][]", group.id, @registration.has_group?(group.id), id: "group_ids_#{group.id}" %>
     <%= label_tag "group_ids_#{group.id}" do %><strong><%= group_name(group) %></strong><% end %>
+  <% else %>
+    <%# Only the full conference can be booked, so there's nothing to tick. %>
+    <%= check_box_tag "conference_subscription[group_ids][]", group.id, true, id: "group_ids_#{group.id}", hidden: true %>
+    <strong><%= group_name(group) %></strong>
   <% end %>
-  <div class="levy" style="float: right"><%= price(group.conference_price) %></div>
+  <% shown = level == 1 && !by_day ? nil : (level > 1 && !by_day ? group.extra_levy : amount) %>
+  <div class="levy" style="float: right"><%= price(shown) %></div>
+  <% if by_day && level > 1 && @conference.holder.conference_price.to_i.positive? && group.extra_levy.to_i.positive? && group.extra_levy != amount %>
+    <div class="with_full"><%= ct "form.with_full", amount: price(group.extra_levy) %></div>
+  <% end %>
   <div class="description"><%= sanitize group.description %></div>
   <% children = @conference.children(group) %>
   <% if children.any? %>

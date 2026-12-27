@@ -1,0 +1,33 @@
+<% fields = @guide.price_fields %>
+<% label = ->(field) { gt(field == "price" && @guide.outside? ? "prices.members" : "prices.#{field}") } %>
+<% if @guide.full? %>
+  <fieldset class="group_card"><legend><%= gt "prices.full" %></legend>
+    <div class="row"><% fields.each do |field| %><%= cg_price "full[#{field}]", @guide["full"][field], label[field], "full_#{field}" %><% end %></div></fieldset>
+<% end %>
+<% if @guide.by_day? %>
+  <fieldset class="group_card"><legend><%= gt "prices.fee_title" %></legend>
+    <p class="note"><%= gt "prices.fee_note" %></p>
+    <div class="row"><%= cg_price "fee", @guide["fee"], gt("prices.fee"), "fee" %></div></fieldset>
+<% end %>
+<% if @guide.full? && fields.size > 1 %><p class="note"><%= gt "prices.blank_note" %></p><% end %>
+<% @guide.days.each_with_index do |day, i| %>
+  <% next unless @guide.by_day? || day["options"].any? %>
+  <fieldset class="group_card day_prices" data-day="<%= day["key"] %>"><legend><%= day["name"] %></legend>
+    <%= hidden_field_tag "days[#{i}][key]", day["key"], id: nil %>
+    <% if @guide.by_day? %>
+      <div class="row">
+        <% fields.each do |field| %><%= cg_price "days[#{i}][#{field}]", day[field], label[field], "days_#{i}_#{field}" %><% end %>
+        <% if @guide.full? && @guide.extra_asked?(day) %><%= cg_included "days[#{i}]", day, "days_#{i}" %><% end %>
+      </div>
+      <% if @guide.full? && day["levied"] %><p class="note"><%= gt "prices.levied" %></p><% end %>
+    <% end %>
+    <% day["options"].each_with_index do |option, j| %>
+      <div class="row option" role="group" aria-label="<%= option["name"] %>">
+        <%= cg_price "days[#{i}][options][#{j}][price]", option["price"], option["name"], "days_#{i}_options_#{j}_price" %>
+        <% if @guide.full? && @guide.by_day? %><%= cg_included "days[#{i}][options][#{j}]", option, "days_#{i}_options_#{j}" %><% end %>
+      </div>
+    <% end %>
+  </fieldset>
+<% end %>
+<% if @guide.days.any? { _1["options"].any? } %><p class="note"><%= gt(@guide.by_day? ? "prices.options_note" : "prices.options_full_note") %></p><% end %>
+<% if @guide.full? && @guide.by_day? && @guide.days.any? %><p class="note"><%= gt "prices.extra_note" %></p><% end %>

@@ -1,0 +1,5 @@
+<div data-conference-guide-target="rows">
+  <% [*@guide["registrars"], ""].each_with_index do |line, i| %><%= render "registrar_row", line:, i: %><% end %>
+</div>
+<template data-conference-guide-target="blank"><%= render "registrar_row", line: "", i: "NEW" %></template>
+<p><button type="button" class="plain" data-action="conference-guide#add"><%= gt "registrars.add" %></button></p>

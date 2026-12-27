@@ -1,11 +1,17 @@
 <%# On the member's account page, while there's a conference. %>
 <% if (conference = RadiantConference::Conference.current) %>
   <% registration = conference.registration_for(current_reader) %>
+  <% can_register = registration_open? || conference.registrar?(current_reader) %>
+  <%# Nothing to say to someone who isn't registered while it's closed. %>
+  <% if can_register || registration %>
   <div class="dashboard_module conference">
     <h3><%= ct "conference" %></h3>
     <% if registration&.paid? %>
       <p><%= ct "status.registered" %></p>
       <p><%= link_to ct("status.receipt"), radiant_conference.receipt_conference_subscription_path(registration) %></p>
+    <% elsif !can_register %>
+      <p><%= ct "status.closed_unpaid" %>
+        <% if registration.levy.to_i.positive? %><%= link_to ct("status.pay"), radiant_conference.pay_online_conference_subscription_path(registration) %><% end %></p>
     <% else %>
       <p>
         <%= ct "status.not_registered" %>
@@ -17,4 +23,5 @@
       </p>
     <% end %>
   </div>
+  <% end %>
 <% end %>

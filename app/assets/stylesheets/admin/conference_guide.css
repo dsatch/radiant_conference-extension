@@ -1,0 +1,34 @@
+/* The conference's guided setup, on top of the membership manager's (setup_guide.css). */
+/* Wider where there's nothing beside the question. */
+#setup_guide:not(:has(aside > *)) { grid-template-columns: 13em minmax(0, 56em); }
+#setup_guide .pair { display: flex; gap: 14px; }
+#setup_guide .pair > * { flex: 1; min-width: 0; }
+#setup_guide input[type=date] { box-sizing: border-box; width: 100%; padding: 7px 10px; border: 1px solid #999; border-radius: 4px; background: #fff; font: 16px/1.4 "Lucida Grande", "Segoe UI", sans-serif; }
+#setup_guide .below { margin-top: 14px; }
+#setup_guide .day_row { align-items: flex-end; }
+#setup_guide .day_row .name { flex: 4; }
+#setup_guide .day_row .description { flex: 5; }
+#setup_guide .day_row textarea { display: block; min-height: 38px; resize: vertical; }
+#setup_guide .day_row .moves { flex: none; display: flex; gap: 4px; padding-bottom: 3px; }
+#setup_guide .day_card .when_choices { margin-top: 14px; }
+#setup_guide .day_card .choices legend:not(.hidden_legend) { font-size: 14px; }
+#setup_guide .row .price { flex: 1 1 7em; max-width: 11em; }
+#setup_guide .row .part { flex: 1 1 6em; padding: 0; border: 0; }
+#setup_guide .row .included { flex: 2 1 13em; }
+#setup_guide .group_card .row { flex-wrap: wrap; align-items: flex-end; }
+#setup_guide .group_card legend + .row, #setup_guide .group_card legend + input + .row { margin-top: 0; }
+#setup_guide .row.option .price { flex: 2 1 13em; max-width: none; }
+#setup_guide .row:not(:has(select [value=part]:checked)) > .part,
+#guide_form:not(:has(#guide_early_bird_yes:checked)) .when_early,
+#guide_form:not(:has(#guide_own_receipt_yes:checked)) .when_own_receipt,
+#guide_form:not(:has(#guide_home_use:checked)) .when_use,
+#setup_guide .day_card:has([data-value=none]:checked) .when_choices,
+#setup_guide .day_card:has([data-value=any]:checked) .when_not_any { display: none; }
+#setup_guide .sample { margin-bottom: 14px; }
+#setup_page #copy_conference { margin-top: 1.4em; padding-top: 1.2em; border-top: 1px solid #d8d5cc; }
+#setup_page select { width: 100%; max-width: 30em; height: 38px; font-size: 15px; }
+@media (max-width: 700px) {
+  #setup_guide:not(:has(aside > *)) { grid-template-columns: minmax(0, 1fr); }
+  #setup_guide .group_card .row { flex-wrap: nowrap; align-items: stretch; }
+  #setup_guide .row :is(.price, .part, .included), #setup_guide .row.option .price { flex: none; max-width: none; }
+}

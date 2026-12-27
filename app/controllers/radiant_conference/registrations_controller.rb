@@ -15,6 +15,7 @@ module RadiantConference
     before_action :load_registration, only: ONE
     before_action :load_conference, except: ONE + FROM_PROVIDER
     before_action :require_registrar, only: RegistrarPages::REGISTRARS_ONLY
+    before_action :require_open, only: %i[new create edit update]
 
     def index
       registrants = RegistrarPages.registered(@conference.registrants, **tree)
@@ -128,6 +129,11 @@ module RadiantConference
       turn_away RegistrarPages::DENIED unless registrar?
     end
 
+    # What someone has booked can still be paid for once it's closed.
+    def require_open
+      turn_away ct("closed") unless open_to_me? || @registration&.paid?
+    end
+
     def matching(search)
       term = "%#{RadiantReader::Reader.sanitize_sql_like(search.term)}%"
       readers = RadiantReader::Reader.all
@@ -158,8 +164,9 @@ module RadiantConference
       saved = nil
       Registration.transaction do
         @reader_changes&.save!(validate: false)
-        saved = RegistrationFlow.save(@registration, @choices.option_params, groups: @conference.finder, creating:,
-                                      current_reader_id: current_reader.id, registrar: registrar?, now: Time.current)
+        saved = RegistrationFlow.save(@registration, @choices.option_params, groups: @conference.finder(rate), creating:,
+                                      current_reader_id: current_reader.id, registrar: registrar?, now: Time.current,
+                                      extras: { member: @choices.member_extras, partner: @choices.partner_extras })
         @registration.save!
         @registration.join_groups(saved.join, only: true) if @registration.paid?
       end
@@ -199,10 +206,12 @@ module RadiantConference
     end
 
     def choose_groups(fields)
-      @choices = PostedChoices.new(params.to_unsafe_h.select { |key, value| key.start_with?("conference_day_") && value.is_a?(String) }.merge("group_ids" => fields["group_ids"]),
-                                   couple: @registration.couple?, **tree)
+      @choices = PostedChoices.new(params.to_unsafe_h.select { |key, value| key.start_with?("conference_day_") && value.is_a?(String) }.merge("group_ids" => fields["group_ids"], "partner_extras" => partner_extras),
+                                   couple: @registration.couple?, by_day: Settings.book_by_day?, **tree)
       @registration.group_ids = @choices.group_ids
     end
+
+    def partner_extras = Array(params[:conference_partner_extras]).grep(String)
 
     def problems
       @problems ||= begin
@@ -216,7 +225,8 @@ module RadiantConference
     def refuse
       options = @choices.option_params.partition { |name, _| name.end_with?("_partner_option") }
       @registration.partner_group_ids, chosen = options.map { |pairs| pairs.map { _2.to_i } }
-      @registration.group_ids += chosen
+      @registration.group_ids += chosen + @choices.member_extras
+      @registration.partner_group_ids += @choices.partner_extras
       registrar_form = registrar? && posted.key?("reader_attributes")
       render registrar_form ? "radiant_conference/groups/edit" : :new, status: :unprocessable_entity
     end

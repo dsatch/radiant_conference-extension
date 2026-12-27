@@ -2,15 +2,21 @@ module RadiantConference
   # A conference: its top reader group, chosen in the
   # conference.root_group_id setting, and the days and options below it.
   class Conference
-    # Finds groups for the levy rules, which ask as ActiveRecord does.
-    Finder = Struct.new(:conference) do
+    # Finds groups for the levy rules, which ask as ActiveRecord does. Each
+    # has the price at the rate they pay (Rate).
+    Finder = Struct.new(:conference, :rate) do
       def conference_groups_holder = find(conference.id)
 
       def find(ids)
         return ids.map { find(_1) } if ids.is_a?(Array)
 
         group = conference.group(ids) || raise(ActiveRecord::RecordNotFound, "no conference group #{ids}")
-        group.tap { _1.define_singleton_method(:is_conference_group?) { true } }
+        price = rate.price(group)
+        group.dup.tap do |found|
+          found.id = group.id
+          found.define_singleton_method(:is_conference_group?) { true }
+          found.define_singleton_method(:conference_price) { price }
+        end
       end
     end
 
@@ -31,7 +37,7 @@ module RadiantConference
     def groups = @groups ||= holder.subtree.to_a
     def group(id) = groups.find { _1.id == id.to_i }
     def children(group) = groups.select { RegistrationStatus.parent_id(_1) == group.id }
-    def finder = Finder.new(self)
+    def finder(rate = Rate.ordinary) = Finder.new(self, rate)
     def homepage = holder.homepage
 
     # The readers listed in the home page's registrar_access_reader_ids.

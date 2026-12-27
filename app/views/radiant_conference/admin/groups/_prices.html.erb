@@ -1,14 +1,20 @@
-<%# A conference group's prices, in whole dollars. %>
+<%# A conference group's prices, in whole dollars. The early-bird and
+    non-member ones are there when the settings use them, or when it has one. %>
 <% conference = RadiantConference::Conference.current %>
 <% if conference && [@group.id, *@group.ancestor_ids].include?(conference.id) %>
-  <% fields = @group.id == conference.id ? %i[conference_price day_registration_fee] : %i[conference_price extra_levy] %>
+  <% settings = RadiantConference::Settings %>
+  <% early, outside = !settings.early_until.nil?, settings.non_member_prices? %>
+  <% others = { early_bird_price: early, non_member_price: outside, non_member_early_bird_price: early && outside } %>
+  <% others = @group.ancestor_ids.size > 1 ? [] : others.filter_map { |field, used| field if used || @group[field] } %>
+  <% fields = [:conference_price, *others, @group.id == conference.id ? :day_registration_fee : :extra_levy] %>
   <fieldset id="conference_prices">
     <h3><%= t "conference_extension.conference" %></h3>
     <% fields.each do |field| %>
       <p class="<%= field %>">
         <%= label_tag "group_#{field}", t("conference_extension.prices.#{field}") %>
         $ <%= number_field_tag "group[#{field}]", @group[field], id: "group_#{field}", class: "textbox", min: 0, step: 1 %>
-        <% unless field == :conference_price %><span class="note"><%= t "conference_extension.prices.#{field}_note" %></span><% end %>
+        <% note = t("conference_extension.prices.#{field}_note", default: "") %>
+        <% if note.present? %><span class="note"><%= note %></span><% end %>
       </p>
     <% end %>
   </fieldset>

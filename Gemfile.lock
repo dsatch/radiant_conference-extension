@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/dsatch/Radiant-membership-manager-extension.git
-  revision: d6e9b4733590568b935e19be3e0661497149d00b
+  revision: 01e801c8a45a0bf395b8316eef1ac259ea9228c3
   branch: rails8
   specs:
     radiant_membership_manager (2.0.0.alpha)

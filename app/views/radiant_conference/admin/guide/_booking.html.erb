@@ -1,0 +1,4 @@
+<%= cg_choices "booking", RadiantConference::Guide::BOOKINGS, gt("choices.booking.question") %>
+<div class="more"><%= cg_yes_no "early_bird", gt("choices.early_bird.question") %>
+  <div class="when_early below"><%= cg_box "early_until", type: "date" %></div></div>
+<div class="more"><%= cg_yes_no "non_members", gt("choices.non_members.question") %></div>

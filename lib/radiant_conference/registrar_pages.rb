@@ -131,7 +131,8 @@ module RadiantConference
       options = S.day_option_groups(s, groups:, holder:)
       options |= S.partner_day_option_groups(s, groups:) if S.couple?(s)
       S.day_groups(s, groups:, holder:).flat_map do |day|
-        [day, *options.select { S.parent_id(_1) == day.id }.sort_by { [_1.position.to_i, _1.id] }]
+        chosen = options.select { S.parent_id(_1) == day.id }.sort_by { [_1.position.to_i, _1.id] }
+        [day, *Extras.after_options(chosen, s.group_ids.to_a + s.partner_group_ids.to_a, groups:)]
       end
     end
 
@@ -142,6 +143,7 @@ module RadiantConference
              else s.member_name
              end
       registered = partner ? S.partner_registered_for_groups(s, groups:, holder:) : S.registered_for_groups(s, groups:, holder:)
+      registered = Extras.after_options(registered, partner ? s.partner_group_ids : s.group_ids, groups:)
       Row.new(reader:, subscription: s, partner:, member_id: member_id.(reader), name:, email: reader.email,
               phone_lines: [reader.phone, reader.mobile].reject { _1.to_s.strip.empty? },
               address_lines: reader.postal_address_array.to_a, registered_for: registered,

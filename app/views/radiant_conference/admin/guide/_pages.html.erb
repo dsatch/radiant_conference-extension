@@ -1,0 +1,8 @@
+<% unless @guide["home"] == "there" %>
+  <%= cg_choices "home", %w[make use], gt("choices.home.question") %>
+  <div class="when_use below"><%= cg_box "path", list: "guide_path_pages", autocomplete: "off", data: { action: "input->conference-guide#findPages" } %>
+    <datalist id="guide_path_pages"></datalist></div>
+<% end %>
+<div class="more"><%= cg_yes_no "registrar_page", gt("choices.registrar_page.question") %></div>
+<div class="more"><%= cg_yes_no "day_pages", gt("choices.day_pages.question") %></div>
+<div class="more"><%= cg_yes_no "publish", gt("choices.publish.question") %></div>

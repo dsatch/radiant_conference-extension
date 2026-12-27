@@ -1,0 +1,5 @@
+<div class="field">
+  <%= label_tag "registrar_#{i}", gt("registrars.label") %>
+  <%= text_field_tag "registrars[]", line, id: "registrar_#{i}", list: "registrar_#{i}_found", autocomplete: "off", data: { action: "input->conference-guide#findReaders" } %>
+  <datalist id="registrar_<%= i %>_found"></datalist>
+</div>

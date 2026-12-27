@@ -19,15 +19,27 @@ for (const form of document.querySelectorAll("form[data-conference]")) {
     box(holder).indeterminate = chosen > 0 && chosen < days.length
   }
 
+  const extras = [...list.querySelectorAll("li[data-level]")].filter((item) => Number(item.dataset.level) > 2)
+  const whose = (input) => input.classList.contains("partner") ? "partner" : "member"
+
   const clearOptions = (day) => {
     if (!box(day).checked) day.querySelectorAll("input[type=radio]").forEach((radio) => { radio.checked = false })
+    clearExtras()
   }
+
+  // What's ticked below an option goes with it.
+  const clearExtras = () => extras.forEach((item) => {
+    const option = item.closest("li[data-level='2']")
+    item.querySelectorAll(":scope > input").forEach((tick) => {
+      if (!option.querySelector(`:scope > input.${whose(tick)}`).checked) tick.checked = false
+    })
+  })
 
   const total = () => {
     const each = couple() ? 2 : 1
     const number = (item, name) => Number(item.dataset[name]) || 0
-    const ticked = [...list.querySelectorAll("li[data-level]")].filter((item) => box(item)?.checked)
-    const options = items(2).flatMap((item) =>
+    const ticked = [holder, ...days].filter((item) => box(item).checked)
+    const options = [...items(2), ...extras].flatMap((item) =>
       [...item.querySelectorAll(":scope > input:checked")].filter((radio) => couple() || !radio.classList.contains("partner")).map(() => item))
     if (!ticked.length) return 0
 
@@ -49,6 +61,11 @@ for (const form of document.querySelectorAll("form[data-conference]")) {
     if (target === box(holder)) days.forEach((day) => { box(day).checked = target.checked; clearOptions(day) })
     const day = days.find((item) => item.contains(target))
     if (day && target.type === "radio") box(day).checked = true
+    const extra = extras.find((item) => item.contains(target))
+    if (extra && target.checked) {
+      extra.closest("li[data-level='2']").querySelector(`:scope > input.${whose(target)}`).checked = true
+      box(day).checked = true
+    }
     if (day) clearOptions(day)
     inStep()
     show()

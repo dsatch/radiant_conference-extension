@@ -2,15 +2,52 @@
 
 A Radiant CMS extension that adds conference registration to the Radiant membership manager extension. It is built on the Reader extension's readers and groups, so a conference is set up in the admin as a tree of groups, and registering puts a reader into those groups.
 
-## How a conference is set up
+## Setting up a conference
+
+Open **Readers → Conference** in the admin (administrators only) and choose "Set up a new conference". The guided setup asks about it a step at a time:
+
+1. **The conference:** its name, dates, venue and description.
+2. **Days and events.** There's one for each date to begin with, to rename, reorder, remove or add to. A day can have more than one event, such as a dinner.
+3. **Choices** for each: everyone does the same, people choose one, or people choose any number. People can also be let say they're not coming to it.
+4. **Booking:** the full conference, single days, or both; and whether there are early-bird prices or other prices for non-members.
+5. **Prices,** and whether the full conference price covers each choice.
+6. **Registrars,** found by name or email address.
+7. **The form and receipt:** airport pickups, and another name or tax number for the receipt.
+8. **Pages:** the conference's page, a page of links for the registrars and, if wanted, a page for each day that only people registered for it can open.
+9. **Check:** a list of everything it will make, with what people would pay.
+
+Answers are kept if you stop. Nothing is made until you agree to the list, and if any of it fails, nothing is saved. New pages are drafts unless you choose to publish them.
+
+A new conference's registration is closed until you choose **Open registration** on the same page. While it's closed, registrars can still register people, and anyone with an unpaid registration can still pay.
+
+**Changing a conference:** "Change this conference" asks the same questions with what's there now, and saves only what you change. It adds groups but never removes any: delete one on the Groups page. If people have registered, what they've been asked to pay doesn't change unless their registration is saved again.
+
+**Next year's conference:** "Start from" copies another conference's days, choices, prices and registrars for you to change. Days named after their dates are named again for the new ones. The new conference takes the old one's place on the site; the old one's groups, registrations and pages stay.
+
+Group names must differ across the site, so one that's taken has the conference's name added, such as "Dinner (Conference 2027)". The form, the receipt and the conference's page leave that off.
+
+### The conference's page
+
+The page is made with tags that read the groups, so it keeps up with them. They're listed under Available Tags in the page editor, and work on any page:
+
+- `<r:conference id="12">` holds the others. The id is the conference's group; without one it's the current conference.
+- `<r:name />`, `<r:description />`, and `<r:details />` for when and where. The dates and venue are the page's `conference_starts`, `conference_ends` and `conference_venue` fields.
+- `<r:programme />`, the days and what there is to choose, and `<r:prices />`, a table of prices.
+- `<r:if_open>`, `<r:unless_open>` and `<r:register_link />`.
+- `<r:registrar_links />`, for the registrars' page.
+
+A change can take about five minutes to show on a page.
+
+## How it's stored
 
 A conference is a group tree under one top group, the conference group, chosen as the "Conference group" on the reader settings page (`conference.root_group_id`). It must be a top group, with no parent:
 
 - **The conference group** stands for the whole conference. It has the full conference price, and optionally a day registration fee charged when people book by the day instead.
 - **Its child groups are the days.** Each has its own price and, optionally, an extra levy that is added to the full conference price. Choosing the full conference takes in every day, and choosing every day is the full conference.
-- **Each day's child groups are that day's options,** such as field trips or dinners. Someone going that day chooses one. Each has a price and, optionally, an extra levy.
+- **Each day's child groups are that day's options,** such as field trips. Someone going that day chooses one. Each has a price and, optionally, an extra levy.
+- **An option's child groups can be ticked in any number** by whoever chose that option. For people to choose any number of a day's workshops, its options are "Attending" and "Not attending", with the workshops below "Attending". The guided setup makes these.
 
-Prices are entered on each group's edit page in the admin, in the conference price fields this extension adds.
+Prices can also be changed on each group's edit page in the admin, in the conference price fields this extension adds.
 
 ## How readers register
 
@@ -50,6 +87,12 @@ Who is listed, the counts and the receipt all come from the registrations, not f
 
 - **Full conference:** the full price per person, plus the extra levies of the days and chosen options. A partner's options add their own extra levies.
 - **By the day:** each chosen day's price per person, each chosen option's price, and the day registration fee per person.
+- **Early-bird prices** go to anyone who registers by the `conference.early_bird_until` date, even if they pay or change their choices later.
+- **Non-members' prices** go to anyone who isn't in the membership manager's members group. A partner pays the same as the person registering.
+
+The full conference and each day can have early-bird and non-members' prices; one left blank is the same as the ordinary price. Choices cost the same for everyone.
+
+An extra levy on a day is charged once for a couple, and to people who choose "Not attending". One on an option is charged to each person who chooses it. So for a dinner that costs extra, put the extra levy on "Attending", as the guided setup does.
 
 Prices are whole dollars. The form adds up the total as people choose, and the site works it out again from the groups when they register.
 
@@ -66,6 +109,10 @@ All on the reader extension's settings page, under "Conference":
 | Setting | What it does |
 | --- | --- |
 | `conference.root_group_id` | The conference group. Blank when there's no conference. |
+| `conference.registration_open?` | Whether people can register. On unless it's turned off; the guided setup turns it off for a new conference. |
+| `conference.book_by_day?` | Whether people can book single days. Off, everyone books the full conference. |
+| `conference.early_bird_until` | The last day for early-bird prices, such as 2027-02-01. Blank for none. |
+| `conference.non_member_prices?` | Whether non-members' prices are used. |
 | `conference.ask_flight_info_for_pickup` | Whether the form asks for an arrival time and flight. |
 | `conference.receipt_title`, `conference.receipt_total_label` | The receipt's title and its total's label. |
 | `conference.receipt_name`, `_postal_address`, `_phone`, `_fax`, `_email`, `_website`, `_tax_label`, `_tax_number`, `_logo_url` | Who the receipt is from. Each left blank uses the organisation's own, from the membership settings, so a conference run under another name or tax number (such as a GST number) can say so. With no tax number in either place, the receipt shows none, and says "Invoice" rather than "Tax invoice". |
@@ -81,7 +128,7 @@ It needs Radiant on Rails 8, the reader extension and the membership manager:
 gem "radiant_conference", github: "dsatch/radiant_conference-extension", branch: "rails8"
 ```
 
-Then copy and run its migration:
+Then copy and run its migrations:
 
 ```bash
 bin/rails radiant_conference:install:migrations db:migrate
@@ -91,11 +138,12 @@ If the site has the assets extension, a PDF among the conference page's assets i
 
 ### Moving from the Rails 2.3 extension
 
-The `conference_subscriptions` table, the groups' prices, the settings and every address stay as they were. The migration adds only what's missing. The old extension is in `legacy/`, for the tests to compare with.
+The `conference_subscriptions` table, the groups' prices, the settings and every address stay as they were. The migrations add only what's missing. The old extension is in `legacy/`, for the tests to compare with.
 
 What's different:
 
 - The partner's own choices are listed as theirs, on the receipt, the lists and the counts.
+- What's ticked below an option is each person's own: a partner ticks and pays for theirs, and the receipt, lists and counts show them. The old form had one tick, charged a couple twice for it, and left it off the receipt and lists.
 - A member with a registration who opens the new registration page goes on to change that one. Nothing is saved until they register.
 - Registering needs at least one choice, and an option for each day that has them. The old page's script asked for the options.
 - The "Extra levy" box on a group's page shows the extra levy. It used to show the day registration fee.

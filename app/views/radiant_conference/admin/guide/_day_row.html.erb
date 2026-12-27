@@ -1,0 +1,12 @@
+<%# A day's or event's boxes. The site's own can't be taken away here. %>
+<fieldset class="row day_row">
+  <legend class="hidden_legend"><%= day["name"].presence || gt("days.new") %></legend>
+  <%= hidden_field_tag "days[#{i}][key]", day["key"], id: nil if day["key"] %>
+  <div class="name"><%= label_tag "days_#{i}_name", gt("days.name") %><%= text_field_tag "days[#{i}][name]", day["name"], id: "days_#{i}_name", maxlength: 200 %></div>
+  <div class="description"><%= label_tag "days_#{i}_description", gt("days.description") %><%= text_area_tag "days[#{i}][description]", day["description"], id: "days_#{i}_description", rows: 1 %></div>
+  <div class="moves">
+    <button type="button" class="plain" data-action="conference-guide#up" aria-label="<%= gt "days.up" %>">↑</button>
+    <button type="button" class="plain" data-action="conference-guide#down" aria-label="<%= gt "days.down" %>">↓</button>
+    <% unless day["id"] %><button type="button" class="plain" data-action="conference-guide#remove" aria-label="<%= gt "days.remove" %>">✕</button><% end %>
+  </div>
+</fieldset>

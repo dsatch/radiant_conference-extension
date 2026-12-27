@@ -1,0 +1,11 @@
+<%# What people would pay, a table for each kind of price. %>
+<% first = @guide.days.first&.dig("name") %>
+<% @guide.samples.each do |field, amounts| %>
+  <div class="so_far sample" id="sample_<%= field %>">
+    <h2><%= gt(field == "price" && @guide.outside? ? "samples.members" : "samples.#{field}") %></h2>
+    <table><tbody>
+      <% amounts.each do |who, amount| %><tr><td><%= gt "samples.#{who}", day: first %></td><td><%= cg_money amount %></td></tr><% end %>
+    </tbody></table>
+  </div>
+<% end %>
+<p class="note"><%= gt "samples.note" %></p>

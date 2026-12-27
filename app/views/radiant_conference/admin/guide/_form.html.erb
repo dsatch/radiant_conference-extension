@@ -1,0 +1,5 @@
+<%= cg_yes_no "flight", gt("choices.flight.question") %>
+<div class="more"><%= cg_yes_no "own_receipt", gt("choices.own_receipt.question") %>
+  <div class="when_own_receipt below">
+    <%= cg_box "receipt_name" %><%= cg_box "receipt_postal_address", rows: 4 %><%= cg_box "receipt_tax_number" %>
+  </div></div>

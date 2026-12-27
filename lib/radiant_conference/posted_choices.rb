@@ -8,6 +8,9 @@ module RadiantConference
   # - Only the conference's own groups count, and an option only for a day
   #   that's chosen and that it belongs to.
   #
+  # - Where people can't book by the day, it's always the full conference.
+  # - What's ticked below an option counts for whoever chose it (Extras).
+  #
   # errors says what's still to choose: something, and an option for each
   # chosen day that has any (the partner's too), as the old form's script
   # asked.
@@ -17,14 +20,19 @@ module RadiantConference
     attr_reader :group_ids
 
     # groups: the conference group and all below it, in order; holder: the
-    # conference group.
-    def initialize(params, groups:, holder:, couple:)
+    # conference group; by_day: whether days can be booked on their own.
+    def initialize(params, groups:, holder:, couple:, by_day: true)
       @params = params.to_h.transform_keys(&:to_s)
       @groups = groups
       @holder = holder
       @couple = couple
-      @group_ids = tidy(Array(@params["group_ids"]).map(&:to_i))
+      @ticked = Array(@params["group_ids"]).map(&:to_i)
+      @group_ids = tidy(by_day ? @ticked : [holder.id])
     end
+
+    # What the member and the partner ticked below their options.
+    def member_extras = extras(@ticked, :option_name)
+    def partner_extras = @couple ? extras(Array(@params["partner_extras"]), :partner_name) : []
 
     def days = @days ||= @groups.select { S.parent_id(_1) == @holder.id }
     def options(day) = @groups.select { S.parent_id(_1) == day.id }
@@ -57,9 +65,11 @@ module RadiantConference
     def partner_name(day) = "conference_day_#{day.id}_partner_option"
     def names(day) = @couple ? [option_name(day), partner_name(day)] : [option_name(day)]
 
-    # The groups with a tick box: all but the days' options.
+    def extras(ids, name) = Extras.chosen(ids, options: chosen_days.map { option_params[send(name, _1)].to_i }, groups: @groups)
+
+    # The conference and its days.
     def tidy(ids)
-      boxes = @groups.reject { S.ancestor_ids(_1).size == 2 }.map(&:id)
+      boxes = @groups.reject { S.ancestor_ids(_1).size >= 2 }.map(&:id)
       ids = boxes & ids
       day_ids = days.map(&:id)
       return boxes & (ids | day_ids) if ids.include?(@holder.id)

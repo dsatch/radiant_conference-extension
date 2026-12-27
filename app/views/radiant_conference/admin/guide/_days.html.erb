@@ -1,0 +1,5 @@
+<div data-conference-guide-target="rows" class="days">
+  <% @guide.day_rows.each_with_index do |day, i| %><%= render "day_row", day:, i: %><% end %>
+</div>
+<template data-conference-guide-target="blank"><%= render "day_row", day: {}, i: "NEW" %></template>
+<p><button type="button" class="plain" data-action="conference-guide#add"><%= gt "days.add" %></button></p>

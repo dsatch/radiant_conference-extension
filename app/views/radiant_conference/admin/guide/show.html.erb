@@ -1,0 +1,53 @@
+<% include_stylesheet "admin/setup_guide" %>
+<% include_stylesheet "admin/conference_guide" %>
+<% title = gt("titles.#{@question}") %>
+<% @page_title = "#{title} - #{default_page_title}" %>
+<%# Radiant shows a form that's refused in its dark editing colours. %>
+<% body_classes.delete("reversed") %>
+<% questions = @guide.questions %>
+<div id="setup_guide" data-controller="conference-guide" data-conference-guide-pages-value="<%= admin_conference_guide_pages_path %>"
+     data-conference-guide-readers-value="<%= admin_conference_guide_readers_path %>">
+  <%# Return in a box presses the form's first button, so Next comes before the parts. %>
+  <button type="submit" form="guide_form" name="go" value="next" class="default" tabindex="-1" aria-hidden="true"></button>
+  <nav aria-label="<%= gt "parts_label" %>">
+    <ol>
+      <% questions.each do |question| %>
+        <li><%= button_tag type: "submit", form: "guide_form", name: "go", value: question, disabled: !@guide.reached?(question),
+                           class: [("now" if question == @question)], "aria-current": ("step" if question == @question) do %><%= "✓ " if question != "check" && @guide.answered?(question) %><%= gt "parts.#{question}" %><% end %></li>
+      <% end %>
+    </ol>
+  </nav>
+
+  <div class="question">
+    <% if @problems.present? %>
+      <div class="problems" id="guide_problems" role="alert"><% @problems.each do |message| %><p><%= message %></p><% end %></div>
+    <% end %>
+    <h1><%= title %></h1>
+    <% help = gt("help.#{@question}#{"_nothing" if @question == "check" && @guide.nothing_to_do?}", default: "") %>
+    <% if help.present? %><p class="help"><%= help %></p><% end %>
+
+    <%= form_tag admin_conference_guide_question_path(@question), method: :put, id: "guide_form" do %>
+      <%= render @question %>
+      <% unless @question == "check" %>
+        <p class="go">
+          <button type="submit" name="go" value="next" class="next"><%= gt "next" %></button>
+          <% unless @question == questions.first %><button type="submit" name="go" value="back"><%= gt "back" %></button><% end %>
+          <span class="note"><%= gt "progress", number: questions.index(@question) + 1, count: questions.size %></span>
+        </p>
+      <% end %>
+    <% end %>
+    <% if @question == "check" %>
+      <%= form_tag admin_conference_guide_create_path, id: "guide_create" do %>
+        <p class="go">
+          <% unless @guide.nothing_to_do? %><button type="submit" class="next"><%= gt(@guide.change? ? "check.save" : "check.create") %></button><% end %>
+          <button type="submit" form="guide_form" name="go" value="back"><%= gt "back" %></button>
+        </p>
+      <% end %>
+    <% end %>
+    <p class="note"><%= gt "kept" %> <%= link_to gt("leave"), admin_conference_setup_path %></p>
+  </div>
+
+  <aside>
+    <% if @question == "check" || (@question == "prices" && @guide.answered?("prices")) %><%= render "samples" %><% end %>
+  </aside>
+</div>
