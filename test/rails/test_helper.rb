@@ -34,6 +34,9 @@ Rails.cache = ActiveSupport::Cache::MemoryStore.new
 Radiant::Config.define_singleton_method(:cache_path) { DATABASE_DIR }
 ActiveSupport::TestCase.setup { Radiant::Config.initialize_cache }
 
+# The tests register people at once, and from one address.
+RadiantReader::RegistrationLimits.enabled = false if defined?(RadiantReader::RegistrationLimits)
+
 # Errors raise in the tests, rather than giving an error page.
 Rails.application.env_config["action_dispatch.show_exceptions"] = :rescuable
 
