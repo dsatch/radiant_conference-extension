@@ -19,7 +19,7 @@ ActiveRecord::Schema.verbose = false
 ActiveRecord::Migration.verbose = false
 load File.join(radiant, "db/schema.rb")
 schema_migrations = ActiveRecord::SchemaMigration.new(ActiveRecord::Base.connection_pool)
-[RadiantReader::Engine, RadiantMembershipManager::Engine, RadiantConference::Engine].each do |engine|
+[RadiantReader::Engine, RadiantMembershipManager::Engine, RadiantClipped::Engine, RadiantDownloads::Engine, RadiantConference::Engine].each do |engine|
   migrations = ActiveRecord::MigrationContext.new(engine.root.join("db/migrate").to_s)
   migrations.migrations.each { schema_migrations.delete_version(_1.version.to_s) }
   migrations.migrate
@@ -33,6 +33,10 @@ require "rails/test_help"
 Rails.cache = ActiveSupport::Cache::MemoryStore.new
 Radiant::Config.define_singleton_method(:cache_path) { DATABASE_DIR }
 ActiveSupport::TestCase.setup { Radiant::Config.initialize_cache }
+
+# Files go in the temporary folder too, not in the radiant gem's.
+ActiveStorage::Blob.services = ActiveStorage::Service::Registry.new({ test: { service: "Disk", root: "#{DATABASE_DIR}/storage" } })
+ActiveStorage::Blob.service = ActiveStorage::Blob.services.fetch(:test)
 
 # The tests register people at once, and from one address.
 RadiantReader::RegistrationLimits.enabled = false if defined?(RadiantReader::RegistrationLimits)

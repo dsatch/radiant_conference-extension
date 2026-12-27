@@ -1,0 +1,88 @@
+<% include_stylesheet "admin/setup_guide" %>
+<% include_stylesheet "admin/conference_guide" %>
+<% body_classes.delete("reversed") %>
+<% ft = ->(key, **options) { t("conference_extension.finish.#{key}", **options) } %>
+<% current = @finish.current? %>
+<% title = ft[current ? "heading" : "heading_remove", name: @conference.name] %>
+<% @page_title = "#{title} - #{default_page_title}" %>
+<div id="setup_page" class="finish_conference">
+  <h1><%= title %></h1>
+  <% if @problems.present? %>
+    <div class="problems" id="finish_problems" role="alert"><% @problems.each do |message| %><p><%= message %></p><% end %></div>
+  <% end %>
+  <p><%= ft[current ? "about" : "about_remove"] %></p>
+
+  <%= form_tag admin_conference_finish_path(@conference.id), id: "finish_form" do %>
+    <section id="finish_sheet">
+      <h2><%= ft["sheet_heading"] %></h2>
+      <p><%= ft["registered", count: @finish.sheet.people] %></p>
+      <% if (unpaid = @finish.unpaid).any? %>
+        <p><strong><%= ft["unpaid", count: unpaid.size] %></strong></p>
+        <ul id="unpaid">
+          <% unpaid.each do |registration| %>
+            <li><%= ft["unpaid_line", name: registration.reader&.name || registration.member_name, amount: cg_money(registration.levy)] %></li>
+          <% end %>
+        </ul>
+        <p class="note"><%= ft["unpaid_note"] %></p>
+      <% end %>
+      <% if @finish.sheet.empty? %>
+        <p><%= ft["nobody"] %></p>
+      <% elsif !@finish.needs_sheet? %>
+        <p><%= ft["already_saved"] %></p>
+      <% elsif RadiantConference::SheetStore.available? %>
+        <p><%= ft["will_save"] %> <%= link_to ft["preview"], admin_conference_spreadsheet_path(@conference.id) %></p>
+      <% else %>
+        <p><%= ft["download_first"] %> <%= link_to ft["download"], admin_conference_spreadsheet_path(@conference.id) %></p>
+        <p><label><%= check_box_tag :downloaded, "1", params[:downloaded] == "1" %> <%= ft["downloaded"] %></label></p>
+      <% end %>
+      <% unless @finish.sheet.empty? %><p class="note"><%= ft["only_record"] %></p><% end %>
+    </section>
+
+    <% if current %>
+      <section id="finish_groups">
+        <h2 id="groups_label"><%= ft["groups_heading"] %></h2>
+        <div role="radiogroup" aria-labelledby="groups_label">
+          <% RadiantConference::FinishedConference::CHOICES.each do |choice| %>
+            <p><label><%= radio_button_tag :groups, choice, @finish.groups_choice == choice %> <%= ft["groups.#{choice}.label"] %></label>
+              <span class="note"><%= ft["groups.#{choice}.note"] %></span></p>
+          <% end %>
+        </div>
+        <div class="when_reuse">
+          <% if (messages = @finish.messages).any? %>
+            <p><%= ft["messages"] %></p>
+            <ul id="group_messages"><% messages.each do |message| %><li><%= link_to message.subject, edit_admin_message_path(message) %></li><% end %></ul>
+          <% end %>
+          <p class="note"><%= ft["others_note"] %></p>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @finish.pages.any? %>
+      <section id="finish_pages">
+        <h2 id="pages_label"><%= ft["pages_heading"] %></h2>
+        <div role="radiogroup" aria-labelledby="pages_label">
+          <% RadiantConference::Finish::PAGES.each do |choice| %>
+            <p><label><%= radio_button_tag :pages, choice, @finish.pages_choice == choice %> <%= ft["pages.#{choice}"] %></label></p>
+          <% end %>
+        </div>
+        <fieldset class="which_pages">
+          <legend><%= ft["pages_list"] %></legend>
+          <% @finish.pages.each do |page| %>
+            <p><label><%= check_box_tag "page_ids[]", page.id, @finish.page_ids.include?(page.id), id: "page_#{page.id}" %> <%= page.title %>
+              <span class="note"><%= page.path %><%= " (#{page.status.name})" unless page.published? %></span></label></p>
+          <% end %>
+          <p class="note"><%= ft["pages_note"] %></p>
+        </fieldset>
+        <p class="note when_delete"><%= ft[RadiantReader::GroupRemoval.unpublish? ? "private_pages" : "private_pages_open"] %></p>
+      </section>
+    <% end %>
+
+    <section class="when_cleared">
+      <%= label_tag :typed, ft["confirm", name: @conference.name] %>
+      <%= text_field_tag :typed, params[:typed], autocomplete: "off" %>
+      <p class="note"><%= ft["confirm_note"] %></p>
+    </section>
+    <p class="go"><button type="submit" class="main"><%= ft[current ? "go" : "go_remove"] %></button>
+      <%= link_to t("cancel"), admin_conference_setup_path %></p>
+  <% end %>
+</div>

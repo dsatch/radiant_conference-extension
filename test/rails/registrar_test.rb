@@ -201,6 +201,27 @@ class RegistrarTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a new reader registered for the conference has the newsletter ticked to begin with" do
+    newsletter, secretaries = group("Newsletter"), group("Secretaries")
+    settings("membership.newsletter_group_id" => newsletter.id.to_s, "membership.secretary_group_id" => secretaries.id.to_s)
+    @rae.groups << secretaries
+    sign_in @rae
+    get "/conference_subscriptions/invite"
+    follow_redirect! while response.redirect?
+    link = css_select("a[href*='/account/register'], form[action*='/account/register']").first
+    assert link, "the find page links to the registration form"
+    get "/account/register"
+    assert_select "input[type=checkbox][name*=newsletter][checked]", 1
+    [["Sam", true], ["Pat", false]].each do |forename, ticked|
+      get "/account/register"
+      box = css_select("input[type=checkbox][name*=newsletter]").first
+      post "/account/register", params: { reader: { forename:, surname: "Tane", email: "", password: "Pinewood7", password_confirmation: "Pinewood7",
+                                                    post_line1: "1 Road", post_city: "Napier", postcode: "4110" },
+                                         session[:email_field] => "#{forename.downcase}@example.nz", **(ticked ? { box["name"] => box["value"] } : {}) }
+      assert_equal ticked, Reader.find_by!(forename:).group_ids.include?(newsletter.id), forename
+    end
+  end
+
   test "an admin sets a conference group's prices on its own page" do
     user("admin", admin: true)
     reset!

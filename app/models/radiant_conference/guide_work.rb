@@ -38,14 +38,68 @@ module RadiantConference
     # The page fields that would change, as name => value.
     def fields
       new = %w[starts ends venue].to_h { ["conference_#{_1}", self[_1].to_s] }
-      new.select! { |name, _| self[name.delete_prefix("conference_")].to_s != was[name.delete_prefix("conference_")].to_s }
+      new.select! { |name, value| value != was[name.delete_prefix("conference_")].to_s } if self["home"] == "there"
       ids = registrars.filter_map { _2&.id }.uniq
-      new[REGISTRARS] = ids.join(", ") if !change? || self["registrars"] != was["registrars"] || self["home"] != "there"
+      new[REGISTRARS] = ids.join(", ") if !there? || self["registrars"] != was["registrars"] || self["home"] != "there"
       new
     end
 
     def new_days = days.reject { _1["id"] }
-    def reordered? = change? && days.filter_map { _1["id"] } != Array(was["days"]).filter_map { _1["id"] }
+    # Those that are staying.
+    def reordered?
+      now = days.filter_map { _1["id"] }
+      there? && now != Array(was["days"]).filter_map { _1["id"] } & now
+    end
+
+    # When reusing the last conference's groups, those there's no longer a
+    # day or a choice for, which would be deleted. Not attending stays with
+    # Attending.
+    def gone
+      return [] unless reuse? && conference
+
+      now = days.index_by { _1["id"] }
+      Array(was["days"]).flat_map do |old|
+        day = now[old["id"]] or next [conference.group(old["id"])]
+        next conference.children(conference.group(old["id"])) if old["attending"] && day["attending"].nil?
+
+        kept = day["options"].filter_map { _1["id"] }
+        old["options"].reject { kept.include?(_1["id"]) }.map { conference.group(_1["id"]) }
+      end.compact
+    end
+
+    # Their own pages below the conference's, which would be unpublished,
+    # not deleted.
+    def gone_pages
+      ids = gone.flat_map(&:subtree).filter_map(&:homepage_id)
+      ids.empty? ? [] : ::Page.where(id: ids, parent_id: conference.homepage&.id).where.not(parent_id: nil).to_a
+    end
+
+    # When reusing the last conference's pages, those named after it or one
+    # of its days, as [page, its new title].
+    def renamed_pages
+      return [] unless reuse? && conference
+
+      before = Array(was["days"]).to_h { [_1["id"], _1["name"]] }
+      named = days.select { _1["id"] }.map { |day| [conference.group(day["id"])&.homepage, before[day["id"]], day["name"]] }
+      named.unshift([conference.homepage, was["name"], self["name"]]) if self["home"] == "there"
+      named.select { |page, old, new| page && page.title == old && new != old }.map { |page, _, new| [page, new] }
+    end
+
+    # Attending and Not attending, for a day with a new name, as [group, its
+    # new name, the day's name]. One that's been called something else keeps
+    # it.
+    def attending_groups
+      return [] unless there? && conference
+
+      before = Array(was["days"]).to_h { [_1["id"], _1["name"]] }
+      days.select { _1["id"] && _1["name"] != before[_1["id"]] }.flat_map do |day|
+        names = %w[attending not_attending].to_h { |key| [gt("choices.#{key}", day: before[day["id"]]).downcase, gt("choices.#{key}", day: day["name"])] }
+        conference.children(conference.group(day["id"])).filter_map do |group|
+          new = names[GroupNames.plain(group.name, conference: was["name"]).downcase]
+          [group, new, day["name"]] if new
+        end
+      end
+    end
 
     # The options that would be added to days that are there.
     def new_options = days.select { _1["id"] }.flat_map { |day| names_below(day).map { [day, _1] } }
@@ -81,12 +135,15 @@ module RadiantConference
       failed = []
       ActiveRecord::Base.transaction do
         page_list, setting_list = new_pages, settings
-        @top = top = change? ? change_groups! : new_top!
+        pages_to_name = renamed_pages
+        remove_groups!
+        @top = top = there? ? change_groups! : new_top!
         @names = top.name
         make_days!(top)
         home = home_page!(top)
         fields.each { |name, value| field!(home, name, value) }
         make_pages!(home, page_list)
+        reuse_pages!(home, pages_to_name) if reuse?
         setting_list = { Settings::ROOT => top.id.to_s, Settings::OPEN => "false", **setting_list } unless change?
         setting_list.each { |key, value| failed.concat(store(key, value)) }
         raise ActiveRecord::Rollback if failed.any?
@@ -184,6 +241,7 @@ module RadiantConference
         new[:name] = free_name(new[:name], group:, day: rows[group.id]) if new.key?(:name) && row["id"]
         group.update!(new)
       end
+      attending_groups.each { |group, name, day| group.update!(name: free_name(name, group:, day:)) }
       if @names != before
         conference.groups.reject { _1.id == top.id }.each do |group|
           plain = GroupNames.plain(group.name, conference: before)
@@ -194,7 +252,7 @@ module RadiantConference
     end
 
     def make_days!(top)
-      order = !change? || reordered? || new_days.any?
+      order = !there? || reuse? || reordered? || new_days.any?
       @made = days.each_with_index.to_h do |day, i|
         group = day["id"] ? conference.group(day["id"]) : group!(day["name"], parent: top, position: i + 1, **day_columns(day).except(:name))
         group.update!(position: i + 1) if order && group.position != i + 1
@@ -241,6 +299,31 @@ module RadiantConference
         page.groups << group
         group.update!(homepage: page)
       end
+    end
+
+    # No longer the conference that was finished in these groups.
+    def reuse_pages!(home, named)
+      FinishedConference.where(conference_group_id: @top.id).update_all(conference_group_id: nil)
+      named.each do |page, title|
+        page.slug = free_slug(slug(title), page.parent) if page.parent && page.slug == slug(page.title)
+        page.breadcrumb = title.first(160) if page.breadcrumb == page.title.first(160)
+        page.update!(title:)
+      end
+      return unless self["publish"] == "yes"
+
+      pages = [home, *home.children.where(slug: registrar_slug), *RadiantReader::Group.find(@top.id).children.filter_map(&:homepage)]
+      ::Page.where(id: pages.map(&:id)).where.not(status_id: ::Status[:published].id).find_each { _1.update!(status: ::Status[:published]) }
+    end
+
+    def remove_groups!
+      groups = gone
+      return if groups.empty?
+
+      ids = groups.flat_map { _1.subtree.map(&:id) }
+      ::Page.where(id: gone_pages.map(&:id)).update_all(status_id: ::Status[:draft].id, updated_at: Time.current)
+      RadiantReader::Membership.where(group_id: ids).destroy_all
+      groups.each { RadiantReader::Group.find(_1.id).destroy! }
+      @conference = nil
     end
 
     # Tags, so the page keeps up with the groups, for this conference even

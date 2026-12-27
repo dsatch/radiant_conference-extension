@@ -22,6 +22,18 @@
         <% if open %><%= button_to gt("setup.close"), admin_conference_close_path %>
         <% else %><%= button_to gt("setup.open"), admin_conference_open_path, class: "main" %><% end %>
         <% unless @guide.started? %><%= button_to gt("setup.change"), admin_conference_guide_start_path, params: { mode: "change" } %><% end %>
+        <%= button_to gt("setup.finish"), admin_conference_finish_path(@conference.id), method: :get %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if @last && !@guide.started? %>
+    <section id="next_conference">
+      <h2><%= gt "setup.next_heading" %></h2>
+      <p><%= gt "setup.next_note", name: @last.name %></p>
+      <div class="go">
+        <% if @reusable %><%= button_to gt("setup.reuse"), admin_conference_guide_start_path, params: { mode: "reuse" }, class: "main" %><% end %>
+        <%= button_to gt("setup.copy_last"), admin_conference_guide_start_path, params: { mode: "copy", from: @last.conference_group_id }, class: ("main" unless @reusable) %>
       </div>
     </section>
   <% end %>
@@ -35,7 +47,7 @@
     <% else %>
       <p><%= gt "about_guide" %></p>
       <% if @conference %><p><%= gt "setup.replaces", name: @conference.name %></p><% end %>
-      <div class="go"><%= button_to gt("setup.new"), admin_conference_guide_start_path, params: { mode: "new" }, class: ("main" unless @conference) %></div>
+      <div class="go"><%= button_to gt("setup.new"), admin_conference_guide_start_path, params: { mode: "new" }, class: ("main" unless @conference || @last) %></div>
       <% past = RadiantConference::Guide.past %>
       <% if past.any? %>
         <%= form_tag admin_conference_guide_start_path, id: "copy_conference" do %>
@@ -48,5 +60,18 @@
       <% end %>
     <% end %>
   </section>
+  <% if @past.any? %>
+    <section id="past_conferences">
+      <h2><%= gt "setup.past_heading" %></h2>
+      <p><%= gt "setup.past_note" %></p>
+      <ul>
+        <% @past.each do |name, group_id, sheet| %>
+          <li><span class="name"><%= name %></span>
+            <% if sheet %><%= link_to gt("setup.sheet"), sheet.address %><% end %>
+            <% if group_id %><%= link_to gt("setup.remove"), admin_conference_finish_path(group_id), "aria-label": "#{gt("setup.remove")} #{name}" %><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
   <p><%= link_to gt("setup.settings"), edit_admin_reader_settings_path(section: "conference") %></p>
 </div>

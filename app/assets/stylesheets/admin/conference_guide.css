@@ -28,7 +28,21 @@
 #setup_page #copy_conference { margin-top: 1.4em; padding-top: 1.2em; border-top: 1px solid #d8d5cc; }
 #setup_page select { width: 100%; max-width: 30em; height: 38px; font-size: 15px; }
 @media (max-width: 700px) {
+  #setup_guide .day_row { align-items: stretch; }
+  #setup_guide .day_row :is(.name, .description) { flex: none; }
   #setup_guide:not(:has(aside > *)) { grid-template-columns: minmax(0, 1fr); }
   #setup_guide .group_card .row { flex-wrap: nowrap; align-items: stretch; }
   #setup_guide .row :is(.price, .part, .included), #setup_guide .row.option .price { flex: none; max-width: none; }
 }
+/* Finishing or removing a conference, and the ones before. */
+#setup_page .which_pages { margin: 0 0 1em; padding: 8px 14px; border: 1px solid #d8d5cc; border-radius: 4px; }
+#setup_page .which_pages p { margin: 6px 0; }
+#setup_page #typed { box-sizing: border-box; display: block; width: 100%; max-width: 30em; margin: 6px 0; padding: 7px 10px; border: 1px solid #999; border-radius: 4px; font-size: 16px; }
+#setup_page [role=radiogroup] .note { display: block; padding-left: 1.7em; }
+#setup_page #past_conferences ul { margin: 0; padding: 0; list-style: none; }
+#setup_page #past_conferences li { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 9px 0; border-top: 1px solid #d8d5cc; }
+#setup_page #past_conferences .name { flex: 1 1 14em; }
+#finish_form:has(#pages_keep:checked) .which_pages,
+#finish_form:has(#groups_keep:checked) .when_cleared,
+#finish_form:has(#finish_groups):not(:has(#groups_reuse:checked)) .when_reuse,
+#finish_form:has(#finish_groups):not(:has(#groups_delete:checked)) .when_delete { display: none; }

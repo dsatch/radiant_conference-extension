@@ -7,6 +7,11 @@ module RadiantConference
         map.get "/", to: "setup#index", as: :setup
         map.post "open", to: "setup#open", as: :open
         map.post "close", to: "setup#close", as: :close
+        map.scope ":group_id", controller: "finish", group_id: /\d+/ do
+          map.get "finish", action: :show, as: :finish
+          map.post "finish", action: :create
+          map.get "spreadsheet", action: :spreadsheet, as: :spreadsheet
+        end
         map.scope "guide", controller: "guide", as: "guide" do
           map.get "/", action: :continue
           map.post :start, as: :start

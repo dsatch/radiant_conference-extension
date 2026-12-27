@@ -17,6 +17,7 @@ module RadiantConference
         from = case mode
                when "new" then nil
                when "change" then Conference.current or raise ActiveRecord::RecordNotFound
+               when "reuse" then FinishedConference.reusable or raise ActiveRecord::RecordNotFound
                when "copy" then Conference.new(Guide.past.find { _1.id == params[:from].to_i } || raise(ActiveRecord::RecordNotFound))
                else raise ActiveRecord::RecordNotFound
                end

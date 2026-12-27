@@ -1,3 +1,4 @@
+<% if @guide.reuse? %><p class="note"><%= gt "days.take_out" %></p><% end %>
 <div data-conference-guide-target="rows" class="days">
   <% @guide.day_rows.each_with_index do |day, i| %><%= render "day_row", day:, i: %><% end %>
 </div>

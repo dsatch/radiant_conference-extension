@@ -2,9 +2,12 @@ module RadiantConference
   # The conference's guided setup (Readers → Conference; Dean, 28 December
   # 2026): a question at a time, and nothing made or changed until the
   # list at the end is agreed to (create!, in GuideWork). It sets up a new
-  # conference, from nothing or from another, or changes the one there is.
+  # conference, from nothing, from another, or in the groups of the last one
+  # once it's finished (Finish), or changes the one there is.
   #
-  # It never removes a group or a page. When changing a conference, only
+  # It never removes a page, and only takes out groups when reusing the last
+  # conference's, for days or choices there won't be. When changing a
+  # conference, only
   # what's been changed in the answers is saved, so a change made
   # elsewhere in the meantime isn't undone.
   class Guide
@@ -25,11 +28,12 @@ module RadiantConference
 
     def initialize = @saved = GuideAnswers.current
 
-    # Begins again: a new one, one from another conference, or changes to
-    # the one there is.
+    # Begins again: a new one, one from another conference, one in the last
+    # one's groups, or changes to the one there is.
     def self.start!(mode, from: nil)
       answers = case mode
                 when "change" then ConferenceAnswers.new(from).to_h.then { _1.merge("mode" => "change", "conference" => from.id, "was" => _1, "seen" => QUESTIONS) }
+                when "reuse" then ConferenceAnswers.new(from).then { |old| old.reused.merge("mode" => "reuse", "conference" => from.id, "was" => old.to_h, "seen" => []) }
                 when "copy" then ConferenceAnswers.new(from).copied.merge("mode" => "new", "from" => from.id, "seen" => [])
                 else ConferenceAnswers.blank.merge("mode" => "new", "seen" => [])
                 end
@@ -54,12 +58,21 @@ module RadiantConference
     def [](key) = answers[key]
     def started? = @saved.persisted?
     def change? = self["mode"] == "change"
+    def reuse? = self["mode"] == "reuse"
+    # Its groups are there already.
+    def there? = change? || reuse?
     def was = self["was"] || {}
-    def conference = @conference ||= change? && Conference.with_id(self["conference"]) || nil
+    def conference = @conference ||= there? && Conference.with_id(self["conference"]) || nil
     def forget! = GuideAnswers.destroy_all
 
     # The conference it changes has been deleted, or isn't the current one.
-    def stale? = change? && (conference.nil? || conference.id != Conference.current&.id)
+    # Nor can the last one's groups be reused once there's another current
+    # conference, or someone's registered in them.
+    def stale?
+      return change? && (conference.nil? || conference.id != Conference.current&.id) unless reuse?
+
+      conference.nil? || !Conference.current.nil? || registered.positive?
+    end
 
     def early? = self["early_bird"] == "yes"
     def outside? = self["non_members"] == "yes"
@@ -104,7 +117,7 @@ module RadiantConference
                    else {}
                    end)
       given["days"] = only_extras if question == "booking" && given["booking"] == "full" && by_day?
-      given["days"] = suggested_days(given) if question == "about" && !Array(self["seen"]).include?("days") && self["days"].all? { _1["auto"] } && self["from"].nil?
+      given["days"] = suggested_days(given) if question == "about" && !Array(self["seen"]).include?("days") && self["days"].all? { _1["auto"] } && self["from"].nil? && !reuse?
       @saved.update!(answers: answers.merge(given, "seen" => Array(self["seen"]) | [question]))
       @days = @problems = @readers = nil
     end
@@ -145,13 +158,14 @@ module RadiantConference
       given = rows_in(posted).first(MOST).filter_map do |row|
         name, description = clean(row["name"]).first(NAME), clean(row["description"])
         there = day(row["key"].to_s)
-        next if name.empty? && (there.nil? || there["id"].nil?)
+        next if name.empty? && (there.nil? || there["id"].nil? || reuse?)
 
         kept = there || new_day("key" => "n#{number += 1}")
         kept = kept.except("auto") unless kept["auto"] && name == kept["name"]
         kept.merge("name" => name, "description" => description)
       end
-      given.uniq { _1["key"] } + days.select { |day| day["id"] && given.none? { _1["key"] == day["key"] } }
+      taken_out = reuse? ? rows_in(posted).select { clean(_1["name"]).empty? }.map { _1["key"].to_s } : []
+      given.uniq { _1["key"] } + days.select { |day| day["id"] && !taken_out.include?(day["key"]) && given.none? { _1["key"] == day["key"] } }
     end
 
     # What people choose on each day. More are typed one to a line.
@@ -162,11 +176,12 @@ module RadiantConference
         there = rows_in(row["options"])
         options = day["options"].each_with_index.filter_map do |option, i|
           name = there[i] ? clean(there[i]["name"]).first(NAME) : option["name"]
-          option.merge("name" => name) unless name.empty? && option["id"].nil?
+          option.merge("name" => name) unless name.empty? && (option["id"].nil? || reuse?)
         end
         more = row["more"].to_s.lines.map { _1.strip.first(NAME) }.reject(&:empty?).first(MOST)
         more = more.map { { "name" => _1, "description" => "", "price" => "", "included" => by_day? ? "yes" : "no", "part" => "" } }
         kind = day["options"].any? { _1["id"] } ? day["kind"] : KINDS.find { _1 == row["kind"] } || "none"
+        day = day.merge("attending" => nil) if reuse? && kind != "any"
         day.merge("kind" => kind, "optout" => row["optout"] == "yes" ? "yes" : "no", "options" => options + more)
       end
     end

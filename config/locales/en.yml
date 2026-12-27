@@ -160,6 +160,15 @@ en:
         closed: Registration is closed.
         change: Change this conference
         waiting_new: "You've started setting up %{name}."
+        next_heading: The next conference
+        next_note: "%{name} is finished. You can fill in the next one from its days, choices and prices."
+        reuse: Set up the next conference in these groups
+        copy_last: Set up the next conference in new groups
+        finish: Finish this conference
+        past_heading: Past conferences
+        past_note: "Remove deletes a conference's groups and registrations, and its pages if you wish. Its spreadsheet is saved first."
+        remove: Remove
+        sheet: Spreadsheet
         waiting_change: "You've started changing %{name}."
         unnamed: a conference
         carry_on: Carry on
@@ -232,6 +241,7 @@ en:
         name: Name
         description: Description
         new: Another day or event
+        take_out: "To leave out one of last year's, blank its name. Its group will be deleted."
         add: Add a day or event
         up: Move up
         down: Move down
@@ -239,6 +249,7 @@ en:
       choices:
         question: "On %{day}"
         no_days: "There are no days or events, so there's nothing to choose."
+        take_out: "To leave out one of last year's choices, blank its name. Its group will be deleted."
         choice: "Choice %{number}"
         list: "The choices, one to a line"
         more: "More choices, one to a line"
@@ -319,6 +330,7 @@ en:
             label: "No"
         publish:
           question: Publish the new pages straight away?
+          question_reuse: "Publish the conference's pages straight away?"
           "yes":
             label: "Yes"
           "no":
@@ -386,6 +398,7 @@ en:
         new_in: "New: %{what} (%{day})"
         in: "%{what} (%{day})"
         reordered: The days are in a new order.
+        gone: "Groups that will be deleted: %{names}"
         was: "%{what} %{new} (now %{now})"
         part: "%{amount} on top of the full conference"
         included_yes: covered by the full conference
@@ -399,11 +412,14 @@ en:
         use_tags: "Your own page stays as it is. The conference's tags, listed under Available Tags, can add its programme and prices."
         drafts: The new pages will be drafts.
         published: The new pages will be published.
+        published_again: "The conference's pages will be published."
         pages:
           home: "%{title}: the conference's page"
           registrar: "%{title}: links for the registrars"
           day: "%{title}: for people registered for it"
           use: "The conference's page: %{path}"
+          renamed: "%{title} will be called %{new}"
+          gone: "%{title} will be unpublished, as its day is left out. You can delete it under Content."
         columns:
           name: name
           description: description
@@ -437,3 +453,91 @@ en:
         covered: "%{name} (included in the full conference)"
         partly: "%{name} (%{amount} with the full conference)"
         on_top: "%{name}, added to the full conference"
+    finish:
+      heading: "Finish %{name}"
+      heading_remove: "Remove %{name}"
+      about: "For when the conference is over. Registration closes, and nobody's account is changed."
+      about_remove: "This deletes the conference's groups and its registrations. Nobody's account is changed."
+      sheet_heading: The spreadsheet
+      will_save: "The registrations are saved as a spreadsheet in Assets first. Only administrators and designers can open it. If it can't be saved, nothing else is done."
+      already_saved: "Its spreadsheet has been saved already, and nothing has changed since."
+      nobody: "Nobody has registered, so there's no spreadsheet to save."
+      preview: Look at the spreadsheet
+      only_record: "Once the registrations are cleared, it's the only record of who came and what they paid. Keep it for as long as your tax records have to be kept, which in New Zealand is generally seven years."
+      download_first: "This site has nowhere private to keep the spreadsheet, so download it now and keep it somewhere safe."
+      download: Download the spreadsheet
+      downloaded: "I've downloaded it and can open it"
+      registered:
+        zero: "Nobody has registered."
+        one: "One person is registered."
+        other: "%{count} people are registered."
+      unpaid:
+        one: "One registration hasn't been paid:"
+        other: "%{count} registrations haven't been paid:"
+      unpaid_line: "%{name}, %{amount}"
+      unpaid_note: "They can't pay on the website once the registrations are cleared."
+      groups_heading: The groups
+      groups:
+        reuse:
+          label: Use them again for the next conference
+          note: "Everyone is taken out of them, and the registrations are cleared."
+        keep:
+          label: "Keep them, and make new ones for the next conference"
+          note: "The people and registrations stay as they are, so receipts still open and you can still send messages to the people who came."
+        delete:
+          label: Delete them
+          note: "The registrations are cleared too."
+      messages: "These messages belong to the conference's groups. If you use the groups again, next year's people may get them. Delete or change any you don't want."
+      others_note: "Anything else that's only for these groups, such as a forum category, would be for next year's people too."
+      pages_heading: The pages
+      pages:
+        keep: Leave them as they are
+        unpublish: Unpublish those ticked
+        delete: Delete those ticked
+      pages_list: Which pages
+      pages_note: "Pages the guided setup made are ticked. Your own aren't, nor is a page with one of yours below it."
+      private_pages: "If you delete the groups, any page you leave that only they keep private is unpublished."
+      private_pages_open: "If you delete the groups, any page you leave that only they keep private opens to other people. You can change that in the Readers settings."
+      confirm: "To confirm, type the conference's name: %{name}"
+      confirm_note: "What's cleared or deleted can't be brought back."
+      go: Finish the conference
+      go_remove: Remove the conference
+      done: "%{name} is finished."
+      done_sheet: "%{name} is finished, and its spreadsheet is saved."
+      removed: "%{name} has been removed."
+      removed_sheet: "%{name} has been removed, and its spreadsheet is saved."
+      problems:
+        typed: "Type %{name} to confirm."
+        download: "Download the spreadsheet first, then tick the box."
+        sheet: "The spreadsheet couldn't be saved, so nothing has been changed."
+        changed: "Someone registered or paid while this was being done, so nothing has been changed. Please try again."
+        failed: "Nothing has been changed. %{why}"
+        below: "Deleting %{title} would delete the pages below it. Tick these too, or untick it: %{titles}."
+      sheet:
+        title: "Conference registrations %{year}: %{name}"
+        caption:
+          one: "One person. Saved %{date}."
+          other: "%{count} people. Saved %{date}."
+        others_title: "In the conference's groups, but not registered"
+        gone: "(account deleted)"
+        unpaid: not paid
+        columns:
+          registration: Registration
+          name: Name
+          partner_of: Partner of
+          email: Email
+          phone: Phone
+          address: Postal address
+          first_registered: Registered on
+          payment_method: Paid by
+          paid_on: Paid on
+          owed: To pay
+          paid: Paid
+          registered_for: Registered for
+          full: Full conference
+          notes: Notes
+          keep_private: Keep contact details private
+          first_conference: First conference
+          flight: Arriving flight
+          pickups: Pickups
+          groups: Groups

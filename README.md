@@ -20,11 +20,28 @@ Answers are kept if you stop. Nothing is made until you agree to the list, and i
 
 A new conference's registration is closed until you choose **Open registration** on the same page. While it's closed, registrars can still register people, and anyone with an unpaid registration can still pay.
 
-**Changing a conference:** "Change this conference" asks the same questions with what's there now, and saves only what you change. It adds groups but never removes any: delete one on the Groups page. If people have registered, what they've been asked to pay doesn't change unless their registration is saved again.
+**Changing a conference:** "Change this conference" asks the same questions with what's there now, and saves only what you change. It adds groups but never removes any: delete one on the Groups page, which says what goes with it. If people have registered, what they've been asked to pay doesn't change unless their registration is saved again.
 
-**Next year's conference:** "Start from" copies another conference's days, choices, prices and registrars for you to change. Days named after their dates are named again for the new ones. The new conference takes the old one's place on the site; the old one's groups, registrations and pages stay.
+**Next year's conference:** "Start from" copies another conference's days, choices, prices and registrars for you to change. Days named after their dates are named again for the new ones. The new conference takes the old one's place on the site; the old one's groups, registrations and pages stay. To clear those, or use the groups again, finish the old one first.
 
 Group names must differ across the site, so one that's taken has the conference's name added, such as "Dinner (Conference 2027)". The form, the receipt and the conference's page leave that off.
+
+### When the conference is over
+
+"Finish this conference", on the same page, closes registration and lists anyone who hasn't paid. It then:
+
+1. **Saves the registrations as a spreadsheet** in Assets, always, titled such as "Conference registrations 2027: Conference 2027", so each year's can be searched for there. It has everyone registered, paid or not, with what they chose and paid, and a second sheet of anyone else in the groups. Only administrators and designers can open it. It's read back before anything else is done, and if that fails, nothing is changed. You can delete it by hand later, but once the registrations are cleared it's the only record.
+2. **Does what you choose with the groups:**
+   - *Use them again for the next conference.* Everyone is taken out and the registrations are cleared. You can then choose "Set up the next conference in these groups", which fills in last year's days, choices and prices. Blank the name of a day or a choice to leave it out, and its group is deleted.
+   - *Keep them, and make new ones for the next conference.* The people, registrations and receipts stay as they are. You can then choose "Set up the next conference in new groups".
+   - *Delete them,* and the registrations.
+3. **Leaves, unpublishes or deletes the pages you tick.** Those the guided setup made are ticked to begin with; your own aren't.
+
+Clearing or deleting can't be undone, so it asks you to type the conference's name. If any part fails, nothing is changed. Nobody's account is touched.
+
+**Past conferences** lists the others, with their spreadsheets. **Remove** deletes one's groups and registrations, and its pages if you tick them, saving its spreadsheet first if it hasn't been or something has changed. There's no need to delete groups one at a time.
+
+The spreadsheet needs the assets and downloads extensions, which keep it private. Without them it's downloaded instead, before anything can be cleared.
 
 ### The conference's page
 
@@ -67,7 +84,7 @@ The secretary goes on only when a conference is current and they are one of its 
 3. **That home page is published.** Its status must be Published: a Draft, Reviewed, Scheduled or Hidden page doesn't count.
 4. **The secretary is a registrar.** There's no registrar group: registrars are the readers whose reader ids are listed, separated by commas, in a page field named `registrar_access_reader_ids` on that home page (such as `12, 57, 304`). Add the field to the page in the page editor if it isn't there. Only listed readers can open a reader's conference registration from the member search, so a secretary who isn't listed comes back to the registration form instead.
 
-When the conference is over, unpublish its page, or clear its home page or the setting, and secretaries go back to the registration form instead. Taking a reader id off the list does the same for that secretary. If the setting names a group that no longer exists, there's no current conference.
+Finishing the conference (see "When the conference is over") ends this. Before that, unpublish its page, or clear its home page or the setting, and secretaries go back to the registration form instead. Taking a reader id off the list does the same for that secretary. If the setting names a group that no longer exists, there's no current conference.
 
 Secretaries are the readers in the membership manager's secretaries group, the `membership.secretary_group_id` setting.
 
@@ -135,6 +152,8 @@ bin/rails radiant_conference:install:migrations db:migrate
 ```
 
 If the site has the assets extension, a PDF among the conference page's assets is offered on the account page, as a form to print and post.
+
+With the assets and downloads extensions, a finished conference's spreadsheet is kept in Assets.
 
 ### Moving from the Rails 2.3 extension
 

@@ -1,4 +1,5 @@
 <% if @guide.days.empty? %><p><%= gt "choices.no_days" %></p><% end %>
+<% if @guide.reuse? && @guide.days.any? { |day| day["options"].any? { _1["id"] } } %><p class="note"><%= gt "choices.take_out" %></p><% end %>
 <% @guide.days.each_with_index do |day, i| %>
   <% there = day["options"].any? { _1["id"] } %>
   <fieldset class="group_card day_card">

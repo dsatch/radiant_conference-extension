@@ -10,7 +10,7 @@ class MigrationTest < ActiveSupport::TestCase
     Radiant::Config["conference.receipt_label_hotel"] = "Staying at"
     Radiant::Config["conference.registration_open?"] = "false"
     versions.each { |version| ActiveRecord::Migration.suppress_messages { version.send(:migration).tap { _1.verbose = false }.migrate(:up) } }
-    assert_equal 2, versions.size
+    assert_equal 3, versions.size
     assert_equal "false", RadiantReader::Settings::ConfigRow.find_by(key: "conference.registration_open?").value, "a setting that's there stays"
     assert_equal [3], registration.reload.group_ids
     assert_equal "Staying at", RadiantReader::Settings::ConfigRow.find_by(key: "conference.receipt_label_hotel").value

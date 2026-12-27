@@ -39,10 +39,7 @@ module RadiantConference
     end
 
     def send_xls(download)
-      book = Spreadsheet::Workbook.new
-      sheet = book.create_worksheet(name: "Readers export")
-      download[:rows].each_with_index { |row, i| sheet.row(i).replace(row) }
-      send_data StringIO.new.binmode.tap { book.write(_1) }.string, type: "application/vnd.ms-excel", filename: download[:filename]
+      send_data SheetFile.write("Readers export" => download[:rows]), type: "application/vnd.ms-excel", filename: download[:filename]
     end
 
     # The addresses to paste, without the placeholders some members have.

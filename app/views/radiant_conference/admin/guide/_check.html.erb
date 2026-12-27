@@ -12,9 +12,10 @@
 <% elsif !guide.change? && (now = RadiantConference::Conference.current) %>
   <p id="guide_replaces"><%= gt "check.replaces", name: now.name %></p>
 <% end %>
-<% if guide.change? %>
+<% if guide.there? %>
   <% part["about", guide.fields.except(RadiantConference::GuideWork::REGISTRARS).map { |name, value| "#{gt("fields.#{name.delete_prefix("conference_")}.label")}: #{value.presence || gt("check.blank")}" }] %>
-  <% part["days", [*guide.new_days.map { gt("check.new", what: cg_new(_1, day: true)) }, (gt("check.reordered") if guide.reordered?)]] %>
+  <% part["days", [*guide.new_days.map { gt("check.new", what: cg_new(_1, day: true)) }, (gt("check.reordered") if guide.reordered?),
+                 (gt("check.gone", names: guide.gone.flat_map { |group| group.subtree.map(&:name) }.to_sentence) if guide.gone.any?)]] %>
   <% part["choices", guide.new_options.map { |day, row| gt("check.new_in", what: cg_new(row), day: day["name"]) } + guide.new_days.flat_map { |day| guide.names_below(day).map { |row| gt("check.new_in", what: cg_new(row), day: day["name"]) } }] %>
   <% part["prices", guide.changes.map { cg_change(*_1) }] %>
 <% else %>
@@ -34,7 +35,10 @@
 <% part["form", settings.except(*booking).map { cg_setting(*_1) }] %>
 <% pages = guide.new_pages.map { |kind, title| gt("check.pages.#{kind}", title:) } %>
 <% pages.unshift(gt("check.pages.use", path: guide["path"])) if guide["home"] == "use" %>
+<% pages.concat(guide.renamed_pages.map { |page, title| gt("check.pages.renamed", title: page.title, new: title) }) %>
+<% pages.concat(guide.gone_pages.map { |page| gt("check.pages.gone", title: page.title) }) %>
 <% pages << gt(guide["publish"] == "yes" ? "check.published" : "check.drafts") if guide.new_pages.any? %>
+<% pages << gt("check.published_again") if guide.reuse? && guide["home"] == "there" && guide["publish"] == "yes" %>
 <% part["pages", pages] %>
 <% unless guide.change? %><p class="note"><%= gt "check.closed" %></p><% end %>
 <% if guide["home"] == "use" %><p class="note"><%= gt "check.use_tags" %></p><% end %>

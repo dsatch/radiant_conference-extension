@@ -5,4 +5,4 @@
 <% end %>
 <div class="more"><%= cg_yes_no "registrar_page", gt("choices.registrar_page.question") %></div>
 <div class="more"><%= cg_yes_no "day_pages", gt("choices.day_pages.question") %></div>
-<div class="more"><%= cg_yes_no "publish", gt("choices.publish.question") %></div>
+<div class="more"><%= cg_yes_no "publish", gt("choices.publish.question#{"_reuse" if @guide.reuse?}") %></div>

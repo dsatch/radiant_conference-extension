@@ -25,26 +25,47 @@ module RadiantConference
 
     def to_h
       top = @conference.holder
-      by_day = Settings.book_by_day? || @conference.id != Conference.current&.id
+      by_day = Settings.book_by_day? || !settings_are_its?
       { **ConferenceAnswers.blank, "name" => top.name, "description" => words(top), **fields, "full" => prices(top), "fee" => top.day_registration_fee.to_s,
         "booking" => !by_day ? "full" : top.conference_price.to_i.positive? ? "both" : "days",
         "registrars" => registrars.map { Guide.reader_line(_1) }, "home" => (@conference.homepage ? "there" : "make"), "registrar_page" => "no",
         "days" => @conference.children(top).map { day(_1, by_day) } }
     end
 
-    # For the next one: no ids, no dates, and a day that was named after
-    # its date will be again.
+    # For the next one, in new groups: no ids, no dates, and a day that was
+    # named after its date will be again.
     def copied
       was = to_h
-      days = was["days"].each_with_index.map do |day, i|
-        auto = (0..60).find { ConferenceAnswers.day_name(was["starts"], _1) == day["name"] }
-        new = day.except("id").merge("key" => "c#{i}", "options" => day["options"].map { |option| option.except("id") })
-        auto ? new.merge("auto" => auto) : new
+      days = named_by_date(was).each_with_index.map do |day, i|
+        day.except("id", "attending").merge("key" => "c#{i}", "options" => day["options"].map { |option| option.except("id") })
       end
-      was.merge("name" => was["name"].sub(/\b20\d\d\b/) { _1.to_i + 1 }, "starts" => "", "ends" => "", "early_until" => "", "home" => "make", "registrar_page" => "yes", "days" => days)
+      was.merge(next_year(was), "home" => "make", "registrar_page" => "yes", "days" => days)
+    end
+
+    # For the next one, in the same groups, and on the same pages if they
+    # haven't been deleted.
+    def reused
+      was = to_h
+      was.merge(next_year(was), "registrar_page" => "yes", "days" => named_by_date(was))
     end
 
     private
+
+    # Its settings are the site's while it's the current conference, and
+    # after it until there's another.
+    def settings_are_its? = @conference.id == (Conference.current&.id || FinishedConference.last_kept&.conference_group_id)
+
+    def next_year(was) = { "name" => was["name"].sub(/\b20\d\d\b/) { _1.to_i + 1 }, "starts" => "", "ends" => "", "early_until" => "" }
+
+    def named_by_date(was)
+      was["days"].map do |day|
+        auto = (0..60).find { ConferenceAnswers.day_name(was["starts"], _1) == day["name"] }
+        auto ? day.merge("auto" => auto) : day
+      end
+    end
+
+    # What was kept of it when it was finished, for a page since deleted.
+    def finished = @finished ||= FinishedConference.for(@conference)&.details || {}
 
     def plain(group) = GroupNames.plain(group.name, conference: @conference.name)
 
@@ -52,11 +73,12 @@ module RadiantConference
 
     def fields
       page = @conference.homepage
-      %w[starts ends venue].to_h { |name| [name, page&.field("conference_#{name}")&.content.to_s] }
+      %w[starts ends venue].to_h { |name| [name, (page ? page.field("conference_#{name}")&.content : finished[name]).to_s] }
     end
 
     def registrars
-      ids = RegistrationFlow.registrar_ids(@conference.homepage&.field("registrar_access_reader_ids")&.content)
+      home = @conference.homepage
+      ids = home ? RegistrationFlow.registrar_ids(home.field("registrar_access_reader_ids")&.content) : Array(finished["registrars"])
       RadiantReader::Reader.where(id: ids).index_by(&:id).values_at(*ids).compact
     end
 

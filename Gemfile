@@ -10,6 +10,9 @@ gem "radiant", github: "radiant/radiant", branch: "rails8"
 gem "radiant_reader", github: "dsatch/radiant-reader-extension", branch: "rails8"
 gem "radiant_layouts", github: "dsatch/radiant-share-layouts-extension", branch: "rails8"
 gem "radiant_membership_manager", github: "dsatch/Radiant-membership-manager-extension", branch: "rails8"
+# Not needed, but a finished conference's spreadsheet is kept with them.
+gem "radiant_clipped", github: "dsatch/radiant-clipped-extension", branch: "rails8"
+gem "radiant_downloads", github: "dsatch/radiant-downloads-extension", branch: "rails8"
 gem "sqlite3", ">= 2.1"
 
 gem "minitest", "~> 5.25"
