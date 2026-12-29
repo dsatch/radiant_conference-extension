@@ -178,7 +178,7 @@ bundle install
 bundle exec rake
 ```
 
-The rules in `lib/radiant_conference` are plain Ruby, and their tests run the old code side by side with the new. `test/rails` tests the pages inside Radiant.
+The rules in `lib/radiant_conference` are plain Ruby, and their tests run the old code side by side with the new. `test/rails` tests the pages inside Radiant. They use a temporary SQLite database. To run them on MySQL, make an empty database for each of `rake test` and `rake test:migration` and name it in `TEST_DATABASE_URL`, such as `trilogy://root@127.0.0.1/conference_test`.
 
 ## License
 

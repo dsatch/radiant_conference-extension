@@ -8,7 +8,8 @@ ENV["RAILS_ENV"] = "test"
 DATABASE_DIR = Dir.mktmpdir("radiant_conference_test")
 # Not at_exit: that comes before the tests when Minitest is already loaded.
 Minitest.after_run { FileUtils.remove_entry(DATABASE_DIR) }
-ENV["DATABASE_URL"] = "sqlite3:#{DATABASE_DIR}/test.sqlite3"
+# On MySQL instead, if TEST_DATABASE_URL names an empty database.
+ENV["DATABASE_URL"] = ENV["TEST_DATABASE_URL"] || "sqlite3:#{DATABASE_DIR}/test.sqlite3"
 
 radiant = Gem.loaded_specs.fetch("radiant").full_gem_path
 require File.join(radiant, "config/environment")

@@ -14,6 +14,7 @@ gem "radiant_membership_manager", github: "dsatch/Radiant-membership-manager-ext
 gem "radiant_clipped", github: "dsatch/radiant-clipped-extension", branch: "rails8"
 gem "radiant_downloads", github: "dsatch/radiant-downloads-extension", branch: "rails8"
 gem "sqlite3", ">= 2.1"
+gem "trilogy" # to test on MySQL
 
 gem "minitest", "~> 5.25"
 gem "rake"
