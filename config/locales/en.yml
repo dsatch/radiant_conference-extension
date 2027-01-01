@@ -564,3 +564,16 @@ en:
             programme: "programme"
             prices: "prices"
             register: "a link to register, while it's open"
+  site_tags:
+    conference:
+      name: "A conference"
+      said: "the conference: %{id}"
+      place: "a conference"
+      fields: { id: { label: "Which conference", blank: "the current one" } }
+    conference_if_open: { name: "It's open for registration", said: "it's open for registration", said_not: "it isn't open for registration" }
+    conference_name: { name: "Its name", said: "the conference's name" }
+    conference_description: { name: "Its description", said: "the conference's description" }
+    conference_details: { name: "When and where it is", said: "when and where it is" }
+    conference_programme: { name: "Its programme", said: "its programme" }
+    conference_prices: { name: "Its prices", said: "its prices" }
+    conference_register_link: { name: "A link to register", said: "a link to register" }
