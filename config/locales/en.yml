@@ -541,3 +541,26 @@ en:
           flight: Arriving flight
           pickups: Pickups
           groups: Groups
+  # The page editor's form, in "Add from the site" (EditorForms).
+  site_forms:
+    conference:
+      name: "Conference"
+      about: "Its dates, programme, prices or a link to register"
+      said: "%{which}: %{what}"
+      fields:
+        which:
+          label: "Which conference"
+          hint: "On a page about one conference, choose it, so the page still shows that one afterwards."
+          blank: "The current one"
+        what:
+          label: "Show"
+          options:
+            details: "When and where it is"
+            programme: "Its programme"
+            prices: "Its prices"
+            register: "A link to register, while it's open"
+          said:
+            details: "when and where it is"
+            programme: "programme"
+            prices: "prices"
+            register: "a link to register, while it's open"

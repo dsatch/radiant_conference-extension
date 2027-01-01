@@ -1,4 +1,5 @@
 require "radiant/extension"
+require "radiant_conference/editor_forms"
 
 module RadiantConference
   # The conference as a Radiant extension (Rails engine), on top of the
@@ -54,6 +55,7 @@ module RadiantConference
       RadiantReader::Admin::ReaderConfigurationController.helper(SettingsHelper)
       RadiantReader::AccountsController.helper(ConferenceHelper)
       RadiantMembershipManager.next_for_secretary = ->(secretary) { Conference.current&.invite_path(secretary) }
+      EditorForms.add
     end
 
     def self.add_regions(admin = ::Radiant::AdminUI.instance)

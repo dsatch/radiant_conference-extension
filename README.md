@@ -53,6 +53,8 @@ The page is made with tags that read the groups, so it keeps up with them. They'
 - `<r:if_open>`, `<r:unless_open>` and `<r:register_link />`.
 - `<r:registrar_links />`, for the registrars' page.
 
+With the [CKEditor extension](https://github.com/dsatch/radiant-ck_editor_filter-extension), the page editor's **Add from the site** menu has a **Conference** form, which writes these tags for you.
+
 A change can take about five minutes to show on a page.
 
 ## How it's stored
